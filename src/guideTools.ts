@@ -51,15 +51,18 @@ function modal(host: ToolHost, cls: string) {
 
 const DONT_KNOW = t("не знаю");
 
-/** The guide's questions about the situation: a ready answer, "не знаю" or one's own for each; `done` gets the
- * answers as note texts («тема: ответ»), unanswered ones left out. `again` — the second round. Closing the
+/** The guide's questions about the situation: for each, any of the ready answers plus one's own, or "не знаю";
+ * `done` gets the answers as note texts («тема: ответ, ответ»), unanswered ones left out. `again` — the second round. Closing the
  * window cancels the hint. */
 export function questionsDialog(host: ToolHost, qs: GuideQuestion[], again: boolean, done: (answers: string[]) => void) {
   const { box, close } = modal(host, "questions-dialog");
   const list = qs
     .map((q, i) => {
       const opts = [...q.options, DONT_KNOW]
-        .map((o) => `<label class="qa-opt"><input type="radio" name="qa${i}" value="${esc(o)}"> ${esc(o)}</label>`)
+        .map(
+          (o) =>
+            `<label class="qa-opt"><input type="checkbox" name="qa${i}" value="${esc(o)}"${o === DONT_KNOW ? " data-dk" : ""}> ${esc(o)}</label>`,
+        )
         .join("");
       return `<div class="qa">
         <b>${esc(q.text)}</b>
@@ -73,24 +76,33 @@ export function questionsDialog(host: ToolHost, qs: GuideQuestion[], again: bool
     <div class="muted">${t("Ответы станут заметками ядра, и Проводник будет на них опираться. Можно ответить не на все.")}</div>
     <div class="qa-list">${list}</div>
     <div class="row end"><button data-no>${t("Отмена")}</button><button class="ai" data-go>${ICON.sparkle} ${t("Дальше")}</button></div>`;
-  // typing one's own answer clears the picked ready one, picking a ready one clears one's own
+  // "не знаю" excludes everything else; ready answers and one's own add up
+  const dontKnow = (i: string) => box.querySelector<HTMLInputElement>(`input[name="qa${i}"][data-dk]`);
   box.querySelectorAll<HTMLInputElement>(".qa-own").forEach((inp) =>
     inp.addEventListener("input", () => {
-      if (!inp.value.trim()) return;
-      box.querySelectorAll<HTMLInputElement>(`input[name="qa${inp.dataset.i}"]`).forEach((r) => (r.checked = false));
+      const dk = dontKnow(inp.dataset.i!);
+      if (inp.value.trim() && dk) dk.checked = false;
     }),
   );
-  box.querySelectorAll<HTMLInputElement>(".qa-opt input").forEach((r) =>
-    r.addEventListener("change", () => {
-      const own = box.querySelector<HTMLInputElement>(`.qa-own[data-i="${r.name.slice(2)}"]`);
+  box.querySelectorAll<HTMLInputElement>(".qa-opt input").forEach((c) =>
+    c.addEventListener("change", () => {
+      if (!c.checked) return;
+      const i = c.name.slice(2);
+      if (c.dataset.dk === undefined) {
+        const dk = dontKnow(i);
+        if (dk) dk.checked = false;
+        return;
+      }
+      box.querySelectorAll<HTMLInputElement>(`input[name="qa${i}"]`).forEach((o) => (o.checked = o === c));
+      const own = box.querySelector<HTMLInputElement>(`.qa-own[data-i="${i}"]`);
       if (own) own.value = "";
     }),
   );
   box.querySelector("[data-go]")!.addEventListener("click", () => {
     const answers = qs.flatMap((q, i) => {
+      const picked = [...box.querySelectorAll<HTMLInputElement>(`input[name="qa${i}"]:checked`)].map((c) => c.value);
       const own = box.querySelector<HTMLInputElement>(`.qa-own[data-i="${i}"]`)?.value.trim();
-      const picked = box.querySelector<HTMLInputElement>(`input[name="qa${i}"]:checked`)?.value;
-      const a = own || picked;
+      const a = [...picked, ...(own ? [own] : [])].join(", ");
       return a ? [`${q.topic}: ${a}`] : [];
     });
     close();

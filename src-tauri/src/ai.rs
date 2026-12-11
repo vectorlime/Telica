@@ -612,8 +612,9 @@ Ask up to 8 of the most important questions about what is not on the map (look a
 about the person). Do not ask what is already known. If the person's country is unknown and the result depends on it,\n\
 ask about it. If there is enough data, return an empty list.\n\
 For each question: topic — the subject in 1–4 words for a note (for example \"Entrepreneurs I know\"), text — the question itself,\n\
-up to 12 words, options — 2–5 short answer options (up to 5 words) covering the typical cases; do not add an \"I don't know\"\n\
-option, it is always there.";
+up to 12 words, options — 2–5 short answer options (up to 5 words) covering the typical cases; the person can pick several\n\
+of them, so each option is one concrete case: no \"all of the above\", \"everything at once\", \"several\" or \"other\" options.\n\
+Do not add an \"I don't know\" option, it is always there.";
 
 const QUESTIONS_AGAIN: &str = "\nThis is the second round: the person has already answered questions, the answers are in the nucleus's notes. Ask only what\n\
 advice would still be guesswork without — usually that is an empty list; no more than 4 questions.";
