@@ -1,28 +1,28 @@
-# Как создать свою тему
+# How to create your own theme
 
-**Русский** · [English](THEMES.en.md)
+[Русский](THEMES.ru.md) · **English**
 
-Тема меняет только вид: цвета, шрифт, форму элементов, вид векторов и контуров, фон. Логика — сила, итоги,
-раскладка, поиск — одна на все темы. Новая тема сама появится в выпадающем списке «Тема» на главном
-экране и в панели карты.
+A theme changes only the look: colours, font, element shape, the look of vectors and contours, the background. The logic — strength, outcomes,
+layout, search — is the same for all themes. A new theme appears by itself in the “Theme” drop-down on the main
+screen and in the map panel.
 
-Каждая тема — своя папка [`src/themes/<id>/`](../src/themes) из трёх файлов:
+Each theme is its own folder [`src/themes/<id>/`](../src/themes) of three files:
 
-| Файл | Что внутри |
+| File | What's inside |
 |---|---|
-| `theme.ts` | цвета, шрифт, форма элементов, векторов и контуров |
-| `backdrop.ts` | фон: что рисуется позади карты |
-| `style.css` | оформление панелей, кнопок, поиска и плеера |
+| `theme.ts` | colours, font, shape of elements, vectors and contours |
+| `backdrop.ts` | background: what is drawn behind the map |
+| `style.css` | styling of panels, buttons, search and the player |
 
-Общие файлы трогать не нужно. Проще всего скопировать папку похожей темы и поменять значения.
-Шаги 1–2 — минимум; 3–5 — чтобы тема отличалась от исходной.
+You don't need to touch the shared files. The easiest way is to copy the folder of a similar theme and change the values.
+Steps 1–2 are the minimum; 3–5 make the theme differ from the original.
 
 ---
 
-## Шаг 1. Дать теме идентификатор
+## Step 1. Give the theme an id
 
-Скопируйте папку похожей темы, например `src/themes/deep` → `src/themes/ocean` (id — латиница, без пробелов),
-и подключите её в [`src/themes/index.ts`](../src/themes/index.ts) — импорт, id в списке и имя в `THEMES`:
+Copy the folder of a similar theme, e.g. `src/themes/deep` → `src/themes/ocean` (id — Latin letters, no spaces),
+and register it in [`src/themes/index.ts`](../src/themes/index.ts) — the import, the id in the list and the name in `THEMES`:
 
 ```ts
 import { ocean } from "./ocean/theme";
@@ -30,9 +30,9 @@ export type ThemeId = "space" | "terminal" | /* … */ | "ocean";
 export const THEMES: Record<ThemeId, Theme> = { space, terminal, /* … */ ocean };
 ```
 
-## Шаг 2. Описать тему
+## Step 2. Describe the theme
 
-В `src/themes/ocean/theme.ts` поменяйте имя и значения:
+In `src/themes/ocean/theme.ts` change the name and the values:
 
 ```ts
 import "./style.css";
@@ -42,102 +42,103 @@ import { backdrop } from "./backdrop";
 
 export const ocean: Theme = {
   id: "ocean",
-  name: t("Океан"),              // так тема называется в списке (перевод — ниже)
-  bg: 0x021018,                  // фон холста
-  body: 0x06202c,                // заливка внутри элементов
+  name: t("Океан"),              // the theme's name in the list (translation — see below)
+  bg: 0x021018,                  // canvas background
+  body: 0x06202c,                // fill inside elements
   base: {
-    goal: 0xffe08a,              // ядро
-    electron: 0xff6b6b,          // проблема (−) / довод против
-    proton: 0x4dd8ff,            // решение (+) / довод за
-    neutron: 0x8fb3c4,           // ноль: нейтральная информация
-    outcome: 0xa3f7ff,           // итог без ветки (почти не виден)
+    goal: 0xffe08a,              // core
+    electron: 0xff6b6b,          // problem (−) / argument against
+    proton: 0x4dd8ff,            // solution (+) / argument for
+    neutron: 0x8fb3c4,           // zero: neutral information
+    outcome: 0xa3f7ff,           // outcome without a branch (almost never seen)
   },
-  branch: { success: 0x5cf2c0, fail: 0xff6b6b },  // итоги: Итог + и Итог −
-  done: 0x9dffd8,                // решение «выполнено»
-  faded: 0x1e3a48,               // снятая проблема, слабое решение, рамка с нулевым прогнозом
-  electronLow: 0xffb86b,         // слабая проблема (чем сильнее, тем ближе к base.electron)
-  text: 0xe6f7ff,                // текст на холсте
-  textDim: 0x5d8796,             // текст снятых проблем
-  font: SANS,                    // SANS, MONO или SERIF (из ../types) или своя строка CSS-шрифтов
-  shape: "orb",                  // "orb" — шары, "window" — окна терминала
-  link: "curve",                 // "curve" — плавные кривые, "circuit" — дорожки под 90°
-  sphere: "ellipse",             // "ellipse" — вращающийся эллипс, "frame" — рамка сегмента
-  glyphs: false,                 // true — по векторам бегут 0/1, false — светящиеся точки
-  cursors: false,                // необязательно; при glyphs: true вместо 0/1 бегут мигающие блоки-курсоры
-  ants: false,                   // true — по векторам идут муравьи (сильнее glyphs)
-  backdrop,                      // фон из ./backdrop.ts (шаг 4)
-  glow: 16,                      // сила свечения: 0 — нет, 10 — слабо, 22 — сильно
-  corner: 12,                    // скругление карточек на главном экране
-  avatar: "circle",              // рамка аватара: "circle", "rounded", "square", "hex", "diamond"
-  light: false,                  // true — светлый фон: свечение и элементы смешиваются обычно, не сложением
-  mark: 0xffffff,                // цвет выделения (кольца, выбранный вектор); на светлой теме — тёмный
+  branch: { success: 0x5cf2c0, fail: 0xff6b6b },  // outcomes: Outcome + and Outcome −
+  done: 0x9dffd8,                // solution “done”
+  faded: 0x1e3a48,               // removed problem, weak solution, frame with a zero forecast
+  electronLow: 0xffb86b,         // weak problem (the stronger, the closer to base.electron)
+  text: 0xe6f7ff,                // text on the canvas
+  textDim: 0x5d8796,             // text of removed problems
+  font: SANS,                    // SANS, MONO or SERIF (from ../types) or your own CSS font string
+  shape: "orb",                  // "orb" — orbs, "window" — terminal windows
+  link: "curve",                 // "curve" — smooth curves, "circuit" — 90° traces
+  sphere: "ellipse",             // "ellipse" — rotating ellipse, "frame" — segment frame
+  glyphs: false,                 // true — 0/1 run along vectors, false — glowing dots
+  cursors: false,                // optional; with glyphs: true, blinking cursor blocks run instead of 0/1
+  ants: false,                   // true — ants walk along vectors (overrides glyphs)
+  backdrop,                      // background from ./backdrop.ts (step 4)
+  glow: 16,                      // glow strength: 0 — none, 10 — faint, 22 — strong
+  corner: 12,                    // corner rounding of the cards on the main screen
+  avatar: "circle",              // avatar frame: "circle", "rounded", "square", "hex", "diamond"
+  light: false,                  // true — light background: glow and elements blend normally, not additively
+  mark: 0xffffff,                // selection colour (rings, selected vector); dark on a light theme
 };
 ```
 
-Фон и стили пока остались от скопированной темы — уже можно запустить `npm run tauri dev` (или он уже
-запущен — обновится сам) и выбрать «Океан» в списке.
+The background and styles are still those of the copied theme — you can already run `npm run tauri dev` (or, if it is already
+running, it will update by itself) and pick “Ocean” in the list.
 
-Если пропустить поле, TypeScript не даст собрать проект и укажет, какое поле забыто: `npx tsc`.
+If you skip a field, TypeScript will not build the project and will point to the missing field: `npx tsc`.
 
-Название темы переводится: добавьте его в словарь [`src/i18n/theme.ts`](../src/i18n/theme.ts) строкой
-`"Океан": ["Ocean", "Мұхит"],` (русское название → английское, казахское). Без неё `npx tsc` выдаст ошибку.
+The theme name is translated: texts in the code are Russian and serve as keys, so add a line to the dictionary
+[`src/i18n/theme.ts`](../src/i18n/theme.ts): `"Океан": ["Ocean", "Мұхит"],` (Russian name → English, Kazakh).
+Without it `npx tsc` reports an error.
 
-### Про цвета
+### About colours
 
-- В `theme.ts` цвет — число `0xRRGGBB`: тот же HEX, что `#ff6b6b`, только `0x` вместо `#`.
-- Цвета несут смысл — держите его:
-  - проблема (`electron`, `branch.fail` — Итог −) — «тревожный», тёплый/красный;
-  - решение (`proton`, `branch.success` — Итог +) — «хороший», холодный/зелёный;
-  - заметка (`neutron`) — приглушённый, она ни на что не влияет.
-- Цвет проблемы идёт от `electronLow` (слабая) к `base.electron` (сильная) — сделайте их заметно разными.
-- Свечение рисуется сложением цветов (additive blending). На **светлом фоне его не видно** — для светлой
-  темы поставьте `light: true` (обычное смешивание), `glow` около 4, тёмный `mark` и контрастные рамки,
-  а в CSS — тёмные подложки кнопок и полей вместо белых (пример — `src/themes/light.css`, общий для «Бумаги» и «Туши»).
+- In `theme.ts` a colour is a number `0xRRGGBB`: the same HEX as `#ff6b6b`, just `0x` instead of `#`.
+- Colours carry meaning — keep it:
+  - problem (`electron`, `branch.fail` — Outcome −) — “alarming”, warm/red;
+  - solution (`proton`, `branch.success` — Outcome +) — “good”, cool/green;
+  - note (`neutron`) — muted, it affects nothing.
+- A problem's colour goes from `electronLow` (weak) to `base.electron` (strong) — make them clearly different.
+- Glow is drawn by adding colours (additive blending). On a **light background it is invisible** — for a light
+  theme set `light: true` (normal blending), `glow` around 4, a dark `mark` and contrasting frames,
+  and in CSS — dark backgrounds for buttons and fields instead of white ones (example — `src/themes/light.css`, shared by “Paper” and “Ink”).
 
 ---
 
-## Шаг 3 (по желанию). Перекрасить интерфейс
+## Step 3 (optional). Recolour the interface
 
-Панели, кнопки, поиск, диалоги и музыкальный плеер берут цвета из CSS-переменных. Без этого шага они
-останутся как в «Космосе» (его значения — `:root` в общем `src/style.css`). Задайте свои в
-`src/themes/ocean/style.css` — файл подключается строкой `import "./style.css";` в `theme.ts`:
+Panels, buttons, search, dialogs and the music player take their colours from CSS variables. Without this step they
+stay as in “Space” (its values are `:root` in the shared `src/style.css`). Set your own in
+`src/themes/ocean/style.css` — the file is included by the line `import "./style.css";` in `theme.ts`:
 
 ```css
 body[data-theme="ocean"] {
-  --bg: #021018;                         /* фон страницы под холстом */
-  --panel: rgba(6, 32, 44, 0.82);        /* панели, плеер, выпадающие списки */
-  --line: rgba(77, 216, 255, 0.2);       /* рамки и разделители */
+  --bg: #021018;                         /* page background under the canvas */
+  --panel: rgba(6, 32, 44, 0.82);        /* panels, player, drop-down lists */
+  --line: rgba(77, 216, 255, 0.2);       /* borders and separators */
   --text: #e6f7ff;
-  --muted: #6f97a6;                      /* второстепенный текст */
-  --accent: #4dd8ff;                     /* выбранные кнопки, фокус */
-  --danger: #ff6b6b;                     /* кнопки удаления */
-  --warn: #ff9a3c;                       /* предупреждения: решение без вектора в плане */
-  --radius: 10px;                        /* скругление кнопок и полей */
+  --muted: #6f97a6;                      /* secondary text */
+  --accent: #4dd8ff;                     /* selected buttons, focus */
+  --danger: #ff6b6b;                     /* delete buttons */
+  --warn: #ff9a3c;                       /* warnings: a solution without a vector in the plan */
+  --radius: 10px;                        /* corner rounding of buttons and fields */
   --font: Inter, -apple-system, system-ui, sans-serif;
-  --text-glow: none;                     /* например: 0 0 6px rgba(77, 216, 255, 0.4) */
-  --eq-1: #0b4a63;                       /* эквалайзер плеера: низ полос */
-  --eq-2: #4dd8ff;                       /* середина */
-  --eq-3: #a3f7ff;                       /* верх */
-  --eq-peak: rgba(255, 224, 138, 0.9);   /* риски пиков */
+  --text-glow: none;                     /* for example: 0 0 6px rgba(77, 216, 255, 0.4) */
+  --eq-1: #0b4a63;                       /* player equalizer: bottom of the bars */
+  --eq-2: #4dd8ff;                       /* middle */
+  --eq-3: #a3f7ff;                       /* top */
+  --eq-peak: rgba(255, 224, 138, 0.9);   /* peak marks */
   background: var(--bg);
 }
 ```
 
-Можно точечно добавить стили отдельным элементам — так сделано для «Терминала» и «Синтвейва»
-(см. `src/themes/terminal/style.css`): свечение рамок панелей, `> ` перед заголовками,
-цвет подсветки в поиске (`#search mark`).
+You can add styles to individual elements — this is done for “Terminal” and “Synthwave”
+(see `src/themes/terminal/style.css`): glowing panel borders, `> ` before headings,
+the highlight colour in search (`#search mark`).
 
-## Шаг 4 (по желанию). Свой фон
+## Step 4 (optional). Your own background
 
-Фон рисует `src/themes/ocean/backdrop.ts` — в координатах экрана, позади всего. Он экспортирует функцию,
-которая вызывается один раз при включении темы (тут заводят своё состояние: звёзды, капли…) и возвращает
-рисование одного кадра:
+The background is drawn by `src/themes/ocean/backdrop.ts` — in screen coordinates, behind everything. It exports a function
+that is called once when the theme is switched on (this is where you set up your state: stars, drops…) and returns
+the drawing of one frame:
 
 ```ts
 import { makeStars, type MakeBackdrop } from "../kit";
 
 export const backdrop: MakeBackdrop = ({ g }) => {
-  const stars = makeStars(120);                       // готовый набор случайных точек
+  const stars = makeStars(120);                       // a ready set of random points
   return ({ width, height, t, look }) => {
     for (const s of stars) {
       const y = (1 - ((s.y + t * 0.02 * s.speed) % 1)) * height;
@@ -147,37 +148,37 @@ export const backdrop: MakeBackdrop = ({ g }) => {
 };
 ```
 
-- `g` (PixiJS `Graphics`) и `glow` (мягкое размытое свечение) очищаются каждый кадр.
-- В кадре есть размер экрана, время `t` в секундах, `dt`, сдвиг вида `cam` (для параллакса) и `look` — активная тема.
-- Помощники в [`src/themes/kit.ts`](../src/themes/kit.ts): `makeStars`, `rand`, `wrap`, `reducedMotion`.
+- `g` (PixiJS `Graphics`) and `glow` (a soft blurred glow) are cleared every frame.
+- A frame has the screen size, the time `t` in seconds, `dt`, the view offset `cam` (for parallax) and `look` — the active theme.
+- Helpers in [`src/themes/kit.ts`](../src/themes/kit.ts): `makeStars`, `rand`, `wrap`, `reducedMotion`.
 
-Держите фон тусклым (alpha 0.1–0.4): поверх него читается текст. Если в системе включено «уменьшить
-движение» (`reducedMotion()`), фон должен замирать.
+Keep the background dim (alpha 0.1–0.4): text is read on top of it. If “reduce motion” is enabled in the system
+(`reducedMotion()`), the background should freeze.
 
-## Шаг 5 (для смелых). Своя форма элементов, векторов или контуров
+## Step 5 (for the brave). Your own shape of elements, vectors or contours
 
-Формы рисует [`src/scene.ts`](../src/scene.ts). Чтобы добавить, например, `shape: "hex"`:
+Shapes are drawn by [`src/scene.ts`](../src/scene.ts). To add, for example, `shape: "hex"`:
 
-- `half(n)` — размер элемента (половина ширины и высоты); по нему считаются попадание мышью, концы векторов
-  и подписи;
-- `inside()` и `edge()` — попадание точки в элемент и точка на его контуре;
-- `drawOrb()` / `drawWindow()` — образцы отрисовки; добавьте свой метод и выбор в `draw()`;
-- `drawHandle()` и `outline()` — ручка вектора и подсветка при протягивании;
-- `syncLabels()` — где стоят текст, значок и процент.
+- `half(n)` — the element's size (half of its width and height); mouse hits, vector ends
+  and labels are computed from it;
+- `inside()` and `edge()` — whether a point hits the element, and a point on its outline;
+- `drawOrb()` / `drawWindow()` — drawing samples; add your own method and the choice in `draw()`;
+- `drawHandle()` and `outline()` — the vector handle and the highlight while dragging;
+- `syncLabels()` — where the text, the icon and the percentage go.
 
-Векторы — `route()` (форма пути), контуры — `drawSphere()`. Логику и данные трогать не нужно.
+Vectors — `route()` (the path shape), contours — `drawSphere()`. You don't need to touch the logic or the data.
 
 ---
 
-## Проверка
+## Checklist
 
-- [ ] Тема есть в списке и переключается без перезапуска.
-- [ ] Видно разницу между решением, проблемой и заметкой; слабая и сильная проблема различаются.
-- [ ] Текст в элементах читается на фоне и в выделенном элементе.
-- [ ] Панель, поиск, диалог удаления и плеер не «выпадают» из темы (шаг 3).
-- [ ] Эффект «ЭЛТ» (кнопка рядом со списком) не делает её нечитаемой. По умолчанию он включён во всех
-      темах, кроме «Космоса» (`crtOn()` в `src/main.ts`); выбор запоминается для каждой темы отдельно.
-- [ ] `npx tsc` проходит без ошибок.
+- [ ] The theme is in the list and switches without a restart.
+- [ ] Solution, problem and note look different; a weak and a strong problem can be told apart.
+- [ ] Text in elements is readable on the background and in a selected element.
+- [ ] The panel, search, the delete dialog and the player don't “fall out” of the theme (step 3).
+- [ ] The “CRT” effect (the button next to the list) doesn't make it unreadable. By default it is on in all
+      themes except “Space” (`crtOn()` in `src/main.ts`); the choice is remembered for each theme separately.
+- [ ] `npx tsc` passes without errors.
 
-Выбранная тема хранится в настройках окна (`localStorage`, ключ `telica.theme`), а не в базе.
-Если удалить тему, которая выбрана, приложение откроется в «Космосе».
+The selected theme is stored in the window settings (`localStorage`, key `telica.theme`), not in the database.
+If you delete the theme that is selected, the app opens in “Space”.

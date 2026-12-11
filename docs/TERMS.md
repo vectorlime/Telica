@@ -1,40 +1,40 @@
-# Терминология
+# Terminology
 
-**Русский** · [English](TERMS.en.md)
+[Русский](TERMS.ru.md) · **English**
 
-| Термин | Что это | В коде |
+| Term | What it is | In code |
 |---|---|---|
-| **Список карт** | главный экран: все карты | `World` |
-| **Карта** | одна ситуация, разложенная на ядра, которые ветвятся по итогам | `Universe` |
-| **Ядро** | центр, вокруг которого стоит всё остальное. Подсказка в пустом ядре: «Чего хотите добиться?», в «Проверке» — «Что проверяем?» | `Particle::Goal`, `stage_of` |
-| **Контур** | рамка вокруг ядра, в ней его проблемы и решения | `orbit`, `drawSphere` |
-| **Режим** | тип контура: План / Проверка / Своё | `SphereKind` |
-| **Проблема** (−) | то, что мешает. В «Проверке» — «Против» | `Particle::Electron` |
-| **Решение** (+) | то, что снимает проблему; в итог идёт только через вектор к проблеме. В «Проверке» — «За» | `Particle::Proton` |
-| **Заметка** (0) | просто информация: контекст, факт, файлы, ссылки. Во всех режимах | `Particle::Neutron` |
-| **Пульт** | элемент карты рядом с заметками: окно с кнопками, каждая запускает программу на Lua; на шансы не влияет | `Particle::Pult`, `pult.rs` |
-| **Консоль** | элемент карты для команд zsh, рядом с заметками, на шансы не влияет | `Particle::Console` |
-| **Хранилище** | элемент карты в рамке «Данные» под заметками: «Записи» (ключ → значение) или «Байты» (файлы любого размера, hex-просмотр); пишут и читают пульты и консоли; на шансы не влияет | `Particle::Store`, `StoreKind`, `Node::records` / `Node::files`, `blob.rs` |
-| **Данные** (рамка) | боковая зона ядра с его хранилищами, под зоной заметок | `in_data_zone`, `data_offset` |
-| **Терминал** | панель внизу: что печатают программы пультов и команды консолей | `Term`, `terminal.ts` |
-| **Итог (положительный) / Итог (отрицательный)** | два исхода ядра. На узле — «Итог +» / «Итог −», полностью — в подсказке и панели. В «Проверке» — «Правда» / «Фейк» | `Particle::Outcome`, `Branch` |
-| **Вложенное ядро** | ядро, которым отдельно разобрана проблема или решение. Его шанс задаёт, какая доля силы элемента действует: у решения — шанс «Итога +», у проблемы — шанс «Итога −»; в «Проверке» у обоих — шанс «Правды» | `LinkType::Inner`, `inner_of`, `inner_share` |
-| **Финиш** | отметка на итоге: дальше ничего не будет, следующее ядро не растёт (значок ■) | `is_final` |
-| **Вектор** | направленная линия между элементами (виды — ниже) | `Link`, `LinkType` |
-| **Сила** | у проблемы — шанс (%), что она сорвёт цель; у решения — доля проблемы (%), которую оно снимает | `energy` |
-| **Прогноз** | общий показатель карты: шанс дойти до хорошего финиша по всей цепочке ядер, в шкале −100%…+100% («прогноз +40%»); рядом — «если выполнить план» (все решения сделаны); без проблем на карте — «нет данных». Полоса в панели, цвет рамки плитки в списке карт | `health`, `health_planned` |
-| **Проводник** | ИИ-помощник, кнопка «✦ Подсказать» | `ai.rs` |
+| **Maps** (Список карт) | the main screen: all maps | `World` |
+| **Map** (Карта) | one situation, broken down into cores that branch by outcomes | `Universe` |
+| **Core** (Ядро) | the centre around which everything else stands. Hint in an empty core: “What do you want to achieve?”, in “Check” — “What are we checking?” | `Particle::Goal`, `stage_of` |
+| **Contour** (Контур) | the frame around a core, holding its problems and solutions | `orbit`, `drawSphere` |
+| **Mode** (Режим) | the contour type: Plan / Check / Custom | `SphereKind` |
+| **Problem** (Проблема) (−) | what gets in the way. In “Check” — “against” | `Particle::Electron` |
+| **Solution** (Решение) (+) | what removes a problem; it reaches the outcome only through a vector to a problem. In “Check” — “for” | `Particle::Proton` |
+| **Note** (Заметка) (0) | just information: context, a fact, files, links. In all modes | `Particle::Neutron` |
+| **Control panel** (Пульт) | a map element next to the notes: a window with buttons, each runs a Lua program; does not affect chances | `Particle::Pult`, `pult.rs` |
+| **Console** (Консоль) | a map element for zsh commands, next to the notes; does not affect chances | `Particle::Console` |
+| **Store** (Хранилище) | a map element in the “Data” frame below the notes: “Records” (key → value) or “Bytes” (files of any size, hex view); control panels and consoles write and read it; does not affect chances | `Particle::Store`, `StoreKind`, `Node::records` / `Node::files`, `blob.rs` |
+| **Data** (Данные) (frame) | the core's side zone with its stores, below the notes zone | `in_data_zone`, `data_offset` |
+| **Terminal** (Терминал) | the panel at the bottom: what control panel programs and console commands print | `Term`, `terminal.ts` |
+| **Outcome (positive) / Outcome (negative)** (Итог (положительный) / Итог (отрицательный)) | the core's two results. On the node — “Outcome +” / “Outcome −”, in full — in the tooltip and the panel. In “Check” — “True” / “Fake” | `Particle::Outcome`, `Branch` |
+| **Nested core** (Вложенное ядро) | a core that breaks down a problem or a solution separately. Its chance sets what share of the element's strength acts: for a solution — the chance of “Outcome +”, for a problem — the chance of “Outcome −”; in “Check” for both — the chance of “True” | `LinkType::Inner`, `inner_of`, `inner_share` |
+| **Finish** (Финиш) | a mark on an outcome: nothing comes after, no next core grows (the ■ sign) | `is_final` |
+| **Vector** (Вектор) | a directed line between elements (kinds — below) | `Link`, `LinkType` |
+| **Strength** (Сила) | for a problem — the chance (%) that it derails the goal; for a solution — the share of the problem (%) it removes | `energy` |
+| **Forecast** (Прогноз) | the map's overall figure: the chance of reaching a good finish along the whole chain of cores, on a −100%…+100% scale (“forecast +40%”); next to it — “if the plan is done” (all solutions done); with no problems on the map — “no data”. A bar in the panel, the colour of the tile border in the maps list | `health`, `health_planned` |
+| **Guide** (Проводник) | the AI assistant, the “✦ Suggest” button | `ai.rs` |
 
-## Виды векторов
+## Kinds of vectors
 
-| Откуда → куда | Подпись | В коде |
+| From → to | Label | In code |
 |---|---|---|
-| решение → проблема | ослабляет | `Weakens` |
-| проблема → проблема (причина), решение → проблема (побочный эффект) | порождает | `Causes` |
-| решение → решение | сначала, потом | `LeadsTo` |
-| итог → ядро | следующее ядро | `Next` |
-| проблема / решение → ядро | вложенное ядро: элемент разобран отдельным ядром, шанс которого задаёт долю его силы | `Inner` |
-| заметка / хранилище → пульт / консоль | данные для: строки «ключ: значение» заметки и записи хранилища доступны программам и командам; в хранилище они же пишут | `Feeds` |
-| пульт → решение | исполняет: `done()` в программе пульта отмечает решение сделанным | `Runs` |
-| итог → пульт / консоль | завершает: в конце пути — то, что запускается | `Ends` |
-| ядро → проблема / решение (служебный, не рисуется) | в контуре ядра | `Orbit` |
+| solution → problem | weakens | `Weakens` |
+| problem → problem (cause), solution → problem (side effect) | causes | `Causes` |
+| solution → solution | first, then | `LeadsTo` |
+| outcome → core | next core | `Next` |
+| problem / solution → core | nested core: the element is broken down by a separate core whose chance sets the share of its strength | `Inner` |
+| note / store → control panel / console | data for: the note's “key: value” lines and the store's records are available to programs and commands; they also write to the store | `Feeds` |
+| control panel → solution | runs: `done()` in the control panel program marks the solution as done | `Runs` |
+| outcome → control panel / console | ends: at the end of the path — what gets launched | `Ends` |
+| core → problem / solution (internal, not drawn) | in the core's contour | `Orbit` |

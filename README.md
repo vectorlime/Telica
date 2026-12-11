@@ -1,263 +1,263 @@
 # Telica
 
-**Русский** · [English](README.en.md)
+[Русский](README.ru.md) · **English**
 
-Telica — десктоп-приложение для разбора цели: чего вы хотите добиться, что этому мешает и что
-можно сделать. Вы раскладываете цель на карте — проблемы с шансом сорвать её и решения, которые эти проблемы
-снимают, — и приложение считает шанс успеха сейчас и при выполнении плана, а также показывает, в каком порядке
-делать решения. Тот же разбор подходит, чтобы проверить утверждение: доводы за и против → правда или фейк.
-ИИ-помощник подсказывает, какие проблемы и решения вы упустили. Данные хранятся локально.
+Telica is a desktop app for breaking down a goal: what you want to achieve, what gets in the way and what
+can be done. You lay out a goal on a map — problems with their chance of breaking it and solutions that remove those
+problems — and the app calculates the chance of success now and if the plan is carried out, and shows in which order
+to do the solutions. The same breakdown works for checking a claim: arguments for and against → true or fake.
+The AI assistant suggests problems and solutions you have missed. Data is stored locally.
 
-![Карта «Переезд», тема «Терминал»](docs/screenshots/map-move-terminal.png)
+![The “Переезд” (moving) map, Terminal theme](docs/screenshots/map-move-terminal.png)
 
-## Пример
+## Example
 
-Цель — «Переехать в новый город к лету». Что мешает:
+The goal is “Move to a new city by summer”. What gets in the way:
 
-- **Нет работы в том городе** — шанс сорвать цель 70%;
-- **Нет денег на залог** — 50%.
+- **No job in that city** — a 70% chance of breaking the goal;
+- **No money for the deposit** — 50%.
 
-Шанс успеха сейчас — 0,3 × 0,5 = **15%**. Добавляем решения: «5 откликов в неделю» снимает половину первой
-проблемы, «Продать машину» — 80% второй. Если выполнить план, шанс — (1 − 0,35) × (1 − 0,1) ≈ **59%**.
-Видно, какое решение даёт больше всего и с чего начать. Итог «не получилось» можно разобрать дальше —
-новым ядром («Остаюсь, ищу удалёнку»), и прогноз посчитается по всей цепочке.
+The chance of success now is 0.3 × 0.5 = **15%**. Add solutions: “5 applications a week” removes half of the first
+problem, “Sell the car” removes 80% of the second. If the plan is carried out, the chance is (1 − 0.35) × (1 − 0.1) ≈ **59%**.
+You can see which solution gives the most and where to start. The “didn't work out” outcome can be broken down further —
+with a new core (“Stay, look for remote work”), and the forecast is calculated along the whole chain.
 
-## Возможности
+## Features
 
-- **План** — шанс добиться цели сейчас и после выполнения плана, порядок действий; статус решения
-  («в планах», «делаю», «сделано») сразу меняет шанс.
-- **Проверка** — тот же разбор для утверждения: доводы за и против → правда или фейк.
-- **Вложенные ядра** — любую проблему или решение можно разобрать отдельной картой, её шанс учитывается.
-- **Проводник** — ИИ-помощник подсказывает упущенные проблемы и решения и пишет вывод: Claude API,
-  подписка Claude Code или локальная модель Ollama.
-- **Заметки, файлы и ссылки** у элементов, описание в Markdown, поиск по всем картам с учётом форм слова.
-- **12 тем оформления**, интерфейс на русском, английском и казахском, фоновая трекерная музыка.
-- **Для продвинутых** — пульты с программами на Lua, консоли со скриптами zsh и хранилища данных прямо на карте.
-- **Всё локально** — база SQLite на вашем компьютере, экспорт и импорт карт в JSON.
+- **Plan** — the chance of reaching the goal now and after the plan is done, and the order of actions; a solution's
+  status (“planned”, “doing”, “done”) changes the chance right away.
+- **Check** — the same breakdown for a claim: arguments for and against → true or fake.
+- **Nested cores** — any problem or solution can be broken down as a separate map, and its chance is taken into account.
+- **Guide** — the AI assistant suggests missed problems and solutions and writes a conclusion: Claude API,
+  a Claude Code subscription or a local Ollama model.
+- **Notes, files and links** on elements, Markdown descriptions, search across all maps that understands word forms.
+- **12 themes**, the interface in Russian, English and Kazakh, background tracker music.
+- **For advanced users** — control panels with Lua programs, consoles with zsh scripts and data stores right on the map.
+- **Everything is local** — an SQLite database on your computer, export and import of maps as JSON.
 
-## Установка
+## Installation
 
-Готовых сборок пока нет — приложение собирается из исходников. Нужны [Node.js](https://nodejs.org/),
-[Rust](https://rustup.rs/) и системные зависимости Tauri для вашей ОС
-([список](https://v2.tauri.app/start/prerequisites/)).
+There are no ready-made builds yet — the app is built from source. You need [Node.js](https://nodejs.org/),
+[Rust](https://rustup.rs/) and Tauri's system dependencies for your OS
+([list](https://v2.tauri.app/start/prerequisites/)).
 
 ```sh
 npm install
-npm run tauri build   # установщик появится в src-tauri/target/release/bundle/
+npm run tauri build   # the installer appears in src-tauri/target/release/bundle/
 ```
 
-Посмотреть на демо-картах, не трогая свои данные: `TELICA_DEMO=1 npm run tauri dev` (база в памяти, `~/.telica/world.db` не открывается).
+To look around on sample maps without touching your data: `TELICA_DEMO=1 npm run tauri dev` (the database is held in memory, `~/.telica/world.db` is not opened).
 
-## Как это устроено
+## How it works
 
-**Карта** — одна ситуация, разложенная на **ядра** сверху вниз. **Ядро** — то, чего хотите добиться (в режиме
-«Проверка» — что проверяем). Вокруг ядра — **контур** (штриховая рамка) с элементами. Контур питает два **итога**:
+A **map** is one situation laid out into **cores** from top to bottom. A **core** is what you want to achieve (in the
+“Check” mode — what we are checking). Around the core is a **contour** (dashed frame) with elements. The contour feeds two **outcomes**:
 
-- **Проблемы** (−) — то, что мешает. У каждой — шанс в процентах, что она сорвёт цель.
-- **Решения** (+) — действия. У каждого — какую долю проблемы оно снимает. Действует решение только через вектор
-  к проблеме («ослабляет»); ни на что не направленное мигает и ни на что не влияет.
-- **Итог +** — вероятность, что ни одна проблема не сработает; **Итог −** — остальное (вместе 100%).
-- **Силу** ставишь сам: пять вариантов («мелочь / заметная / не знаю / серьёзная / почти невозможно» у проблемы,
-  10–90%) или точный процент ползунком; сама по себе со временем она не меняется.
-- **Заметки** (0) — просто информация: контекст, факт, файлы, ссылки. Ни на что не давят, векторов не имеют,
-  стоят в отдельном контуре справа от основного (связан с ним пунктиром; его можно таскать за свободное место внутри рамки).
+- **Problems** (−) — what gets in the way. Each has a chance, in percent, that it will break the goal.
+- **Solutions** (+) — actions. Each has the share of the problem it removes. A solution acts only through a vector
+  to a problem (“weakens”); one aimed at nothing blinks and affects nothing.
+- **Outcome +** — the probability that no problem fires; **Outcome −** — the rest (100% together).
+- You set the **strength** yourself: five options (“trifle / noticeable / don't know / serious / almost impossible” for a problem,
+  10–90%) or an exact percentage with the slider; it does not change by itself over time.
+- **Notes** (0) — just information: context, a fact, files, links. They press on nothing, have no vectors,
+  and stand in a separate contour to the right of the main one (connected to it by a dotted line; it can be dragged by the empty space inside the frame).
 
-Каждый итог — либо **финиш** (■, дальше ничего), либо **новое ядро** со своим контуром. Финиш можно завершить
-**пультом** или **консолью** (то, что запускается в конце, — встаёт под итогом, на шансы не влияет); к итогу,
-как и к элементам, прикрепляются файлы и ссылки.
-Проблему или решение можно разобрать отдельно — **вложенным ядром** (кнопка «◎ Вложенное ядро»): оно стоит сбоку
-от карты (у проблем — слева, у решений — справа), и его шанс задаёт, какая доля силы элемента действует.
-**Режим** контура: «План», «Проверка» (за/против, правда/фейк; статус решения не учитывается), «Своё» (свои названия).
-План решений — незавершённые решения в том порядке, в каком они стоят на карте: сверху вниз, при равной высоте
-слева направо. **Прогноз** — общий показатель карты в шкале −100%…+100%: шанс дойти до хорошего финиша по всей
-цепочке ядер (шанс ядра × что ждёт после «Итог +» + остаток × что ждёт после «Итог −»; итог без следующего ядра —
-конец: после «+» хороший, после «−» плохой). Рядом — прогноз, «если выполнить план» (все решения сделаны).
-Пока на карте нет ни одной проблемы (и нет «Проверки» или отметки «Достигнуто»), прогноз — «нет данных».
-Решение «в планах» проблему ещё не снимает, «делаю» — снимает половину своей доли, «сделано» — всю.
-Все карты — **список карт** (главный экран). ИИ-помощник — **Проводник** (кнопка «✦ Подсказать»).
+Each outcome is either a **finish** (■, nothing further) or a **new core** with its own contour. A finish can be ended
+with a **control panel** or a **console** (something that runs at the end — it stands under the outcome and does not affect chances);
+files and links can be attached to an outcome, just as to elements.
+A problem or a solution can be broken down separately — with a **nested core** (the “◎ Nested core” button): it stands to the side
+of the map (for problems — on the left, for solutions — on the right), and its chance sets what share of the element's strength acts.
+The contour **mode**: “Plan”, “Check” (for/against, true/fake; the solution status is not taken into account), “Custom” (your own names).
+The solutions plan is the unfinished solutions in the order they stand on the map: top to bottom, and at equal height
+left to right. The **forecast** is the overall measure of a map on a −100%…+100% scale: the chance of reaching a good finish along the whole
+chain of cores (core chance × what awaits after “Outcome +” + the remainder × what awaits after “Outcome −”; an outcome without a next core is an
+end: good after “+”, bad after “−”). Next to it is the forecast “if the plan is done” (all solutions done).
+While the map has no problems (and no “Check” or “Achieved” mark), the forecast is “no data”.
+A “planned” solution does not remove the problem yet, “doing” removes half of its share, “done” removes all of it.
+All maps are on the **Maps** screen (the main screen). The AI assistant is the **Guide** (the “✦ Suggest” button).
 
-Полный словарь терминов — [docs/TERMS.md](docs/TERMS.md).
+The full glossary of terms is [docs/TERMS.md](docs/TERMS.md).
 
-### Проводник
+### Guide
 
-Проводник (кнопка «✦ Подсказать») работает одним из трёх способов — выбор в его настройках: Claude API (ключ
-вводится в настройках и хранится зашифрованным паролем; переменная `ANTHROPIC_API_KEY`, если задана, важнее),
-подписка Claude Code (`claude -p`) или Ollama на этом компьютере (`localhost:11434`).
+The Guide (the “✦ Suggest” button) works in one of three ways — chosen in its settings: Claude API (the key
+is entered in the settings and stored encrypted with a password; the `ANTHROPIC_API_KEY` variable, if set, takes precedence),
+a Claude Code subscription (`claude -p`) or Ollama on this computer (`localhost:11434`).
 
-### Данные, экспорт и импорт
+### Data, export and import
 
-Данные лежат в базе SQLite `~/.telica/world.db`. Автосохранение раз в 15 с, одной транзакцией.
-«⬇ Экспорт JSON» в панели карты — полная копия в «Загрузки». «Импорт» на главном экране добавляет карты из такой
-копии (или из целого `world.json`) новыми картами рядом с остальными, ничего не заменяя; при совпадении названия
-к нему дописывается «(копия)». Файлы вложений и папки хранилищ байтов копируются, чтобы две карты не делили один файл;
-ссылки на элементы карт, которых здесь нет, показываются как «оригинал удалён». Копию из более новой версии программа
-не принимает.
+Data lives in the SQLite database `~/.telica/world.db`. Autosave every 15 s, in a single transaction.
+“⬇ Export” JSON in the map panel — a full copy in “Downloads”. “Import” on the main screen adds maps from such a
+copy (or from a whole `world.json`) as new maps next to the others, replacing nothing; if a title matches,
+“(copy)” is appended to it. Attachment files and byte store folders are copied so that two maps do not share one file;
+links to elements of maps that are not here are shown as “original deleted”. The app does not accept a copy from a newer
+version.
 
-### Темы
+### Themes
 
-**Темы** — переключатель «Тема» на главном экране и в панели карты; логика одна, меняется только вид:
+**Themes** — the “Theme” switch on the main screen and in the map panel; the logic is the same, only the look changes:
 
-| Тема | Элементы | Векторы | Контур | По векторам бегут | Фон |
+| Theme | Elements | Vectors | Contour | Running along vectors | Background |
 |---|---|---|---|---|---|
-| Космос | светящиеся шары | плавные кривые | вращающийся эллипс | светящиеся точки | звёзды |
-| Терминал | окна терминала (`core.md`, `problem.log`, `solution.sh`, `note.txt`, `exit 0/1`), моноширинный шрифт | дорожки под 90° | рамка `contour://core-N` | пакеты `0`/`1` | «дождь» символов кода |
-| Синтвейв | неоновые окна | дорожки под 90° | неоновая рамка | пакеты `0`/`1` | солнце и бегущая сетка |
-| Лес | светящиеся шары | плавные кривые | вращающийся эллипс | светящиеся точки | туман, силуэт ельника, светлячки |
-| Бумага (светлая) | шары-обводки на кремовом фоне | плавные кривые | вращающийся эллипс | точки | тетрадная линовка и поле |
-| Чертёж | окна, моноширинный шрифт | дорожки под 90° | рамка | точки | сетка чертёжной бумаги |
-| Глубина | светящиеся шары | плавные кривые | вращающийся эллипс | светящиеся точки | лучи сверху, пузырьки, планктон, стайки рыбок |
-| Тушь (светлая) | шары, шрифт с засечками | плавные кривые | вращающийся эллипс | точки | холмы тушью, туман, бледное солнце |
-| Янтарь | янтарные окна терминала | дорожки под 90° | рамка | пакеты `0`/`1` | редкая медленная полоса развёртки |
-| Сияние | светящиеся шары (протоны, электроны) | плавные кривые | вращающийся эллипс | светящиеся точки | северное сияние, силовые линии магнитного поля, звёзды |
-| Формулы | светящиеся шары, неон | плавные кривые | вращающийся эллипс | светящиеся точки | формулы алгебры и физики летят из глубины; изредка поток символов затягивается в светящуюся точку |
-| Вектор | неоновые окна, моноширинный шрифт | дорожки под 90° | рамка без скруглений | пакеты `0`/`1` | светящийся коридор: сетка пола и потолка сходится к горизонту и медленно едет навстречу |
+| Space | glowing orbs | smooth curves | rotating ellipse | glowing dots | stars |
+| Terminal | terminal windows (`core.md`, `problem.log`, `solution.sh`, `note.txt`, `exit 0/1`), monospace font | 90° tracks | frame `contour://core-N` | `0`/`1` packets | “rain” of code characters |
+| Synthwave | neon windows | 90° tracks | neon frame | `0`/`1` packets | sun and a running grid |
+| Forest | glowing orbs | smooth curves | rotating ellipse | glowing dots | fog, a spruce forest silhouette, fireflies |
+| Paper (light) | outlined orbs on a cream background | smooth curves | rotating ellipse | dots | notebook ruling and margin |
+| Blueprint | windows, monospace font | 90° tracks | frame | dots | blueprint paper grid |
+| Deep | glowing orbs | smooth curves | rotating ellipse | glowing dots | rays from above, bubbles, plankton, schools of fish |
+| Ink (light) | orbs, serif font | smooth curves | rotating ellipse | dots | ink hills, fog, a pale sun |
+| Amber | amber terminal windows | 90° tracks | frame | `0`/`1` packets | a rare slow scan line |
+| Aurora | glowing orbs (protons, electrons) | smooth curves | rotating ellipse | glowing dots | northern lights, magnetic field lines, stars |
+| Formulas | glowing orbs, neon | smooth curves | rotating ellipse | glowing dots | algebra and physics formulas fly out of the depth; now and then a stream of symbols is pulled into a glowing point |
+| Vector | neon windows, monospace font | 90° tracks | frame without rounded corners | `0`/`1` packets | a glowing corridor: the floor and ceiling grid converges to the horizon and slowly moves towards you |
 
-«ЭЛТ» — полосы и виньетка старого монитора (по умолчанию включены в «Терминале», «Синтвейве» и «Янтаре»).
-Музыкальный плеер и панели перекрашиваются вместе с темой. Выбор темы хранится в настройках окна (localStorage),
-а не в базе. Каждая тема — папка `src/themes/<id>/`: `theme.ts` (цвета и формы), `backdrop.ts` (фон), `style.css` (панели);
-список тем — `src/themes/index.ts`.
-Как сделать свою тему — [docs/THEMES.md](docs/THEMES.md).
+“CRT” — scan lines and vignette of an old monitor (on by default in “Terminal”, “Synthwave” and “Amber”).
+The music player and panels are recoloured together with the theme. The chosen theme is kept in the window settings (localStorage),
+not in the database. Each theme is a folder `src/themes/<id>/`: `theme.ts` (colours and shapes), `backdrop.ts` (background), `style.css` (panels);
+the list of themes is `src/themes/index.ts`.
+How to make your own theme — [docs/THEMES.md](docs/THEMES.md).
 
-### Язык интерфейса
+### Interface language
 
-**Язык интерфейса** — переключатель «Язык:» на главном экране рядом с темой: Русский, English, Қазақша; при
-переключении страница перезагружается. Проводник отвечает на языке интерфейса. Формы слова поиск понимает для русского
-и английского, казахские слова находятся по началу, но окончания распознаются не всегда.
+**Interface language** — the “Language:” switch on the main screen next to the theme: Русский, English, Қазақша; switching
+reloads the page. The Guide answers in the interface language. Search understands word forms for Russian
+and English; Kazakh words are found by their beginning, but word endings are not always recognised.
 
-### Поиск
+### Search
 
-**Поиск** (⌘F) — по всем картам, через полнотекстовый индекс FTS5. Сам SQLite русский не понимает
-(`LIKE`/`lower()` не меняют регистр кириллицы, FTS5 различает ё/е и не знает форм слова), поэтому текст
-и запрос нормализуются в Rust (`src-tauri/src/search.rs`): нижний регистр → ё→е → основа слова по
-Snowball (русский/английский). В индекс идут и основа, и слово целиком; слова до 3 букв (ИИ) не режутся;
-если стеммер срезал 3+ буквы («колено» → «кол»), запрос берёт начало слова («коле»). Каждое слово запроса —
-префикс, все слова обязательны. «МАШИНА» находит «Продать машину», «колени» — «Болит колено», «перее» — «Переезд».
+**Search** (⌘F) — across all maps, via the FTS5 full-text index. SQLite itself does not understand Russian
+(`LIKE`/`lower()` do not change the case of Cyrillic, FTS5 distinguishes ё/е and knows no word forms), so the text
+and the query are normalized in Rust (`src-tauri/src/search.rs`): lowercase → ё→е → word stem by
+Snowball (Russian/English). Both the stem and the whole word go into the index; words up to 3 letters (ИИ) are not cut;
+if the stemmer cut off 3+ letters («колено» → «кол»), the query takes the beginning of the word («коле»). Each query word is a
+prefix, all words are required. «МАШИНА» finds «Продать машину», «колени» — «Болит колено», «перее» — «Переезд».
 
-### Музыка
+### Music
 
-Музыка (плеер справа внизу) — трекерные модули с The Mod Archive: качаются при первом проигрывании
-в `~/.telica/music/<id>.mod` и с приложением не поставляются (их лицензия разрешает раздавать файлы только самому архиву).
-Плейлист — `src/music.ts` (40 треков, только оригинальные, без каверов на музыку из игр и фильмов).
-При первом запуске плеер спрашивает: скачать всё сразу (по одному файлу с паузой; кнопка ⤓ в плеере)
-или по мере прослушивания (тогда следующий трек скачивается заранее). Авторы, лицензии треков и лицензии
-библиотек воспроизведения (libopenmpt — BSD, chiptune3 — MIT; тексты в `src/licenses.ts`) — по ссылке
-«авторы и лицензии» внизу плеера.
+Music (the player at the bottom right) — tracker modules from The Mod Archive: they are downloaded on first play
+to `~/.telica/music/<id>.mod` and are not shipped with the app (their license allows only the archive itself to distribute the files).
+The playlist is `src/music.ts` (40 tracks, originals only, no covers of game or film music).
+On first launch the player asks: download everything at once (one file at a time with a pause; the ⤓ button in the player)
+or as you listen (then the next track is downloaded in advance). Authors, track licenses and the licenses of the
+playback libraries (libopenmpt — BSD, chiptune3 — MIT; texts in `src/licenses.ts`) — via the
+“authors and licenses” link at the bottom of the player.
 
-### Пульты, консоли, хранилища, терминал
+### Control panels, consoles, stores, terminal
 
-**Программы пульта.** Каждая кнопка пульта на карте (см. ниже) запускает небольшую программу на Lua 5.4.
-Программа читает данные из заметок своей карты (строки `ключ: значение` → `note("ключ")`,
-`vars()`), отмечает решения сделанными (`done("текст")`) и добавляет заметки (`add_note`). `run(программа, …)`
-запускает внешнюю программу или скрипт (имя без «/» сначала ищется в `~/.telica/pult`), без оболочки;
-переменные из заметок она получает как `TELICA_VAR_КЛЮЧ`. Файлы — `read/write/append/exists/list` — только
-внутри `~/.telica/pult`. Программа работает в песочнице: без библиотек `io`, `os`, `package`, `debug`,
-лимит памяти 64 МБ. Поиск по шаблону (`string.find`, `match`, `gmatch`, `gsub`) работает
-как в Lua 5.4, но сделан в самой программе: долгий поиск в длинном тексте останавливается кнопкой ■.
+**Control panel programs.** Each button of a control panel on the map (see below) runs a small Lua 5.4 program.
+A program reads data from the notes of its map (lines `key: value` → `note("key")`,
+`vars()`), marks solutions done (`done("text")`) and adds notes (`add_note`). `run(program, …)`
+starts an external program or script (a name without “/” is looked up in `~/.telica/pult` first), without a shell;
+it receives the variables from notes as `TELICA_VAR_KEY`. Files — `read/write/append/exists/list` — only
+inside `~/.telica/pult`. A program runs in a sandbox: without the `io`, `os`, `package`, `debug` libraries,
+with a 64 MB memory limit. Pattern search (`string.find`, `match`, `gmatch`, `gsub`) works
+as in Lua 5.4, but is implemented in the program itself: a long search in a long text is stopped with the ■ button.
 
-**Пульт и консоль на карте** — элементы контура («⌨» и «>_» в углу боковой зоны заметок или «Добавить» у ядра).
-Стоят рядом с заметками и на шансы не влияют. Пульт — окно с кнопками: клик по кнопке запускает её программу,
-кнопки и код правятся в боковой панели, там же журнал запусков для отладки. Векторы (тянутся из ручки слева
-у пульта/консоли): к заметке — её строки `ключ: значение` становятся данными (`note`, `vars`, `$TELICA_VAR_…`;
-если не проведено ни одного — берутся все заметки карты), от пульта к решению — `done()` без текста отмечает
-его сделанным. Консоль — скрипты zsh в папке `~/.telica/pult`: скрипт вставляется в редактор боковой панели и запускается
-целиком кнопкой «▶ Запустить» (⌘↵), весь вывод — в открывшемся окне (там же ■ «Остановить»; закрытие окна
-скрипт не останавливает); текст скрипта хранится у каждой консоли отдельно,
-последние строки видны прямо на карте. Ввод с клавиатуры в саму программу не передаётся (не интерактивно).
+**Control panel and console on the map** — contour elements (“⌨” and “>_” in the corner of the side notes zone or “Add” at the core).
+They stand next to the notes and do not affect chances. A control panel is a window with buttons: clicking a button runs its program,
+buttons and code are edited in the side panel, which also has a run log for debugging. Vectors (drawn from the handle on the left
+of the control panel/console): to a note — its `key: value` lines become data (`note`, `vars`, `$TELICA_VAR_…`;
+if none is drawn, all notes of the map are used), from a control panel to a solution — `done()` without text marks
+it done. A console is zsh scripts in the `~/.telica/pult` folder: a script is pasted into the side panel editor and run
+as a whole with the “▶ Run” button (⌘↵), all output goes to the window that opens (it also has ■ “Stop”; closing the window
+does not stop the script); the script text is stored separately for each console,
+the last lines are visible right on the map. Keyboard input is not passed to the program itself (not interactive).
 
-**Хранилище на карте** — элемент своей рамки «Данные» под зоной заметок ядра («Добавить» у ядра или значок
-цилиндра в углу рамки); рамку можно перетащить отдельно («Данные на место» вернёт её). На шансы не влияет.
-Тип выбирается в боковой панели, пока хранилище пустое: **«Записи»** (на карте — стопка дисков и список записей)
-или **«Байты»** (на карте — микросхема и hex-дамп начала последнего изменённого файла).
+**Store on the map** — an element of its own “Data” frame under the core's notes zone (“Add” at the core or the cylinder
+icon in the corner of the frame); the frame can be dragged separately (“Reset data” puts it back). It does not affect chances.
+The type is chosen in the side panel while the store is empty: **“Records”** (on the map — a stack of disks and a list of records)
+or **“Bytes”** (on the map — a chip and a hex dump of the beginning of the last modified file).
 
-Хранилище **записей** держит пары «ключ → значение», которые пишут и читают программы: вектор тянется от пульта
-или консоли к хранилищу (данные для). В Lua — `store.set("ключ", значение)` (`nil` удаляет), `store.get("ключ")`,
-`store.all()`; консоль дописывает строки `ключ=значение` в файл `$TELICA_STORE` (пустое значение удаляет ключ),
-записи попадают в хранилище после команды, даже если она завершилась с ошибкой. Значения хранилищ видны программам
-и командам так же, как строки заметок (`note`, `vars`, `$TELICA_VAR_…`; при совпадении ключей побеждает заметка).
-Без векторов пульт или консоль работает со всеми хранилищами карты; новый ключ записывается, только если
-хранилище одно. Ключи приводятся к нижнему регистру (до 40 символов), значение — до 4000 символов, записей —
-до 500 на хранилище: это небольшие данные. Записи видны в окне хранилища на карте,
-правятся в боковой панели, ищутся поиском.
+A **records** store holds “key → value” pairs that programs write and read: a vector is drawn from a control panel
+or console to the store (data for). In Lua — `store.set("key", value)` (`nil` deletes), `store.get("key")`,
+`store.all()`; a console appends `key=value` lines to the `$TELICA_STORE` file (an empty value deletes the key);
+records get into the store after the command, even if it ended with an error. Store values are visible to programs
+and commands just like note lines (`note`, `vars`, `$TELICA_VAR_…`; if keys match, the note wins).
+Without vectors a control panel or console works with all stores of the map; a new key is written only if there is
+a single store. Keys are converted to lowercase (up to 40 characters), a value is up to 4000 characters, records are
+up to 500 per store: this is small data. Records are visible in the store window on the map,
+edited in the side panel and found by search.
 
-Хранилище **байтов** держит файлы любого размера и содержимого (веса модели, результат обработки байтов) в своей
-папке `~/.telica/store/<карта>-<элемент>/`; в карте — только их список (имя, размер, время). В Lua —
-`store.write("имя", данные)`, `store.append`, `store.read("имя", смещение, длина)` (до 16 МБ за раз),
-`store.size`, `store.files()`, `store.remove`, `store.path("имя")` — путь для внешней программы
-(`run("python3", "train.py", store.path("w.bin"))`). Консоль и запущенные программы получают папку в
-`$TELICA_STORE_DIR` (если хранилище байтов у них одно); после запуска список файлов перечитывается. В боковой панели —
-список файлов (кнопка «Открыть» у файла показывает окно hex-просмотра: по 16 байт в строке, страницами по 1 КБ, переход по смещению),
-«Папка» (открыть папку: туда можно положить файлы руками) и «Обновить».
-При удалении хранилища с карты его папка переносится в `~/.telica/store/deleted/`.
+A **bytes** store holds files of any size and content (model weights, the result of processing bytes) in its own
+folder `~/.telica/store/<map>-<element>/`; the map holds only their list (name, size, time). In Lua —
+`store.write("name", data)`, `store.append`, `store.read("name", offset, length)` (up to 16 MB at a time),
+`store.size`, `store.files()`, `store.remove`, `store.path("name")` — a path for an external program
+(`run("python3", "train.py", store.path("w.bin"))`). A console and started programs get the folder in
+`$TELICA_STORE_DIR` (if they have a single bytes store); after a run the file list is re-read. The side panel has
+the file list (the “Open” button next to a file shows a hex view window: 16 bytes per line, 1 KB pages, jump to offset),
+“Folder” (open the folder: you can put files there by hand) and “Refresh”.
+When a store is deleted from the map, its folder is moved to `~/.telica/store/deleted/`.
 
-**Терминал** («>_» в панели карты) — выдвижная панель внизу: что печатают программы и запущенные ими процессы
-(stdout, stderr, код выхода). Идущие запуски видны в заголовке, ■ останавливает запуск вместе с
-процессами, которые он запустил. Терминал не сохраняется между запусками приложения.
-Код — `src-tauri/src/pult.rs`, `src/device.ts`, `src/terminal.ts`.
+**Terminal** (“>_” in the map panel) — a slide-out panel at the bottom: what programs and the processes they started print
+(stdout, stderr, exit code). Running runs are shown in the header, ■ stops a run together with the
+processes it started. The terminal is not kept between app launches.
+Code — `src-tauri/src/pult.rs`, `src/device.ts`, `src/terminal.ts`.
 
-## Скриншоты
+## Screenshots
 
-Демо-данные (`TELICA_DEMO=1`), темы «Терминал», «Синтвейв» и «Чертёж».
+Demo data (`TELICA_DEMO=1`), themes Terminal, Synthwave and Blueprint.
 
-|  | Терминал | Синтвейв | Чертёж |
+|  | Terminal | Synthwave | Blueprint |
 |---|---|---|---|
-| Список карт | ![Список карт — Терминал](docs/screenshots/home-terminal.png) | ![Список карт — Синтвейв](docs/screenshots/home-synthwave.png) | ![Список карт — Чертёж](docs/screenshots/home-blueprint.png) |
-| Карта «Переезд» | ![Карта «Переезд» — Терминал](docs/screenshots/map-move-terminal.png) | ![Карта «Переезд» — Синтвейв](docs/screenshots/map-move-synthwave.png) | ![Карта «Переезд» — Чертёж](docs/screenshots/map-move-blueprint.png) |
-| Карта «Здоровье» | ![Карта «Здоровье» — Терминал](docs/screenshots/map-health-terminal.png) | ![Карта «Здоровье» — Синтвейв](docs/screenshots/map-health-synthwave.png) | ![Карта «Здоровье» — Чертёж](docs/screenshots/map-health-blueprint.png) |
+| Map list | ![Map list — Terminal](docs/screenshots/home-terminal.png) | ![Map list — Synthwave](docs/screenshots/home-synthwave.png) | ![Map list — Blueprint](docs/screenshots/home-blueprint.png) |
+| “Переезд” (moving) map | ![“Переезд” (moving) map — Terminal](docs/screenshots/map-move-terminal.png) | ![“Переезд” (moving) map — Synthwave](docs/screenshots/map-move-synthwave.png) | ![“Переезд” (moving) map — Blueprint](docs/screenshots/map-move-blueprint.png) |
+| “Здоровье” (health) map | ![“Здоровье” (health) map — Terminal](docs/screenshots/map-health-terminal.png) | ![“Здоровье” (health) map — Synthwave](docs/screenshots/map-health-synthwave.png) | ![“Здоровье” (health) map — Blueprint](docs/screenshots/map-health-blueprint.png) |
 
-## Разработка
+## Development
 
-Стек: Tauri 2 — ядро на Rust (`src-tauri/`: модель, симуляция, сохранение, ИИ),
-интерфейс на TypeScript + PixiJS (`src/`).
+Stack: Tauri 2 — the core in Rust (`src-tauri/`: model, simulation, saving, AI),
+the interface in TypeScript + PixiJS (`src/`).
 
 ```sh
 npm install
-npm run tauri dev              # разработка
-npm run tauri build            # готовое приложение
-cd src-tauri && cargo test     # тесты симуляции и миграции
+npm run tauri dev              # development
+npm run tauri build            # release build
+cd src-tauri && cargo test     # simulation and migration tests
 ```
 
-Таблицы: `universes`, `nodes`, `links`, `meta`. Поля для поиска (`particle`, `text`, `type`) — колонками,
-полная запись — JSON в колонке `data` (формат ниже), поэтому новые поля не требуют переделки таблиц.
+Tables: `universes`, `nodes`, `links`, `meta`. Search fields (`particle`, `text`, `type`) are columns,
+the full record is JSON in the `data` column (format below), so new fields do not require reworking the tables.
 
-Имена в коде и формате данных остались прежними («физическими») и отличаются от слов интерфейса:
+Names in the code and the data format stayed the old (“physics”) ones and differ from the words of the interface:
 
-| В интерфейсе | В коде и данных |
+| In the interface | In code and data |
 |---|---|
-| Список карт | главный экран, `World` |
-| Карта | `Universe` |
-| Ядро | `goal` (`Particle::Goal`), этап — `stage` |
-| Контур | орбита/сфера (`orbit`) |
-| Режим | `kind` (`SphereKind`) |
-| Решение (+) / за | `proton` |
-| Проблема (−) / против | `electron` |
-| Заметка (0) | `neutron` |
-| Итог + / Итог − | `outcome`, `branch: success / fail` |
-| Финиш | `final: true` |
-| Вектор | `link` |
-| Сила | `energy` |
-| Прогноз | `health` |
-| Проводник | ИИ, `ai.rs` |
+| Maps | main screen, `World` |
+| Map | `Universe` |
+| Core | `goal` (`Particle::Goal`), stage — `stage` |
+| Contour | orbit/sphere (`orbit`) |
+| Mode | `kind` (`SphereKind`) |
+| Solution (+) / for | `proton` |
+| Problem (−) / against | `electron` |
+| Note (0) | `neutron` |
+| Outcome + / Outcome − | `outcome`, `branch: success / fail` |
+| Finish | `final: true` |
+| Vector | `link` |
+| Strength | `energy` |
+| Forecast | `health` |
+| Guide | AI, `ai.rs` |
 
-## Формат JSON (version 8)
+## JSON format (version 8)
 
-> Значения полей — имена из кода: `goal` = ядро, `electron` = проблема, `proton` = решение, `neutron` = заметка,
-> `outcome` = итог, `orbit` = контур, `link` = вектор, `universe` = карта (см. таблицу в начале).
+> Field values are names from the code: `goal` = core, `electron` = problem, `proton` = solution, `neutron` = note,
+> `outcome` = outcome, `orbit` = contour, `link` = vector, `universe` = map (see the table at the beginning).
 
-Неизвестные поля игнорируются, у новых есть значения по умолчанию, поэтому формат можно расширять.
-Для произвольных данных у элемента и карты есть поле `meta`.
-Пульт и консоль на карте — `particle: "pult"` / `"console"` (кнопки пульта — поле `buttons` элемента:
-`[{ "id": 1, "title": "Роутер", "code": "log(note('host'))" }]`), векторы `feeds` (заметка → пульт/консоль) и `runs` (пульт → решение).
-Хранилище — `particle: "store"`, тип — `store_kind`: `"records"` (по умолчанию, не пишется) или `"bytes"`.
-Записи — поле `records` (`{ "ключ": "значение" }`, ключи в нижнем регистре), файлы хранилища байтов — поле
-`files` (`[{ "name", "size", "modified" }]`, сами байты — в папке хранилища); пустые поля не пишутся. Вектор
-`feeds` (хранилище → пульт/консоль). Сдвиг рамки «Данные» — поле ядра `data_offset`, как `info_offset`.
-Ссылка на заметку, консоль или хранилище другого ядра (этой или другой карты) — элемент с полем
-`source: { "universe": id карты, "node": id элемента }` и тем же `particle`, что у оригинала; своего текста и данных
-у него нет, его `orbit` — ядро, в рамку «Связанное» которого он взят. Программы, которым ссылка на хранилище
-или заметку проведена вектором `feeds`, читают и пишут оригинал. Сдвиг рамки «Связанное» — поле ядра
-`linked_offset`. Удалённый оригинал ссылку не трогает.
-Пульт или консоль под итогом — вектор `ends` (итог → пульт/консоль), `parent` = итог, `orbit` нет; итог при этом
-получает `final: true`. Итог со следующим ядром (`next`) пультов не получает, и наоборот.
+Unknown fields are ignored, new ones have default values, so the format can be extended.
+For arbitrary data, elements and maps have a `meta` field.
+A control panel and a console on the map are `particle: "pult"` / `"console"` (control panel buttons are the element's `buttons` field:
+`[{ "id": 1, "title": "Роутер", "code": "log(note('host'))" }]`), vectors `feeds` (note → control panel/console) and `runs` (control panel → solution).
+A store is `particle: "store"`, its type is `store_kind`: `"records"` (default, not written) or `"bytes"`.
+Records are the `records` field (`{ "key": "value" }`, keys in lowercase), files of a bytes store are the
+`files` field (`[{ "name", "size", "modified" }]`, the bytes themselves are in the store folder); empty fields are not written. Vector
+`feeds` (store → control panel/console). The offset of the “Data” frame is the core field `data_offset`, like `info_offset`.
+A link to a note, console or store of another core (of this or another map) is an element with the field
+`source: { "universe": map id, "node": element id }` and the same `particle` as the original; it has no text or data
+of its own, its `orbit` is the core into whose “Linked” frame it was taken. Programs to which a link to a store
+or note is drawn with a `feeds` vector read and write the original. The offset of the “Linked” frame is the core field
+`linked_offset`. A deleted original does not touch the link.
+A control panel or console under an outcome is an `ends` vector (outcome → control panel/console), `parent` = the outcome, no `orbit`; the outcome then
+gets `final: true`. An outcome with a next core (`next`) gets no control panels, and vice versa.
 
 ```json
 {
@@ -285,45 +285,45 @@ cd src-tauri && cargo test     # тесты симуляции и миграци
 }
 ```
 
-| particle | energy | поведение |
+| particle | energy | behaviour |
 |---|---|---|
-| `goal` | — | ядро |
-| `electron` | шанс сорвать цель 0..1 (ставится вручную) | сразу ослабляется решениями, направленными на неё |
-| `proton` | доля проблемы, которую снимает, 0..1 (ставится вручную); в `check` — насколько довод подтверждает | в плане умножается на силу статуса |
-| `neutron` | не используется | нейтральная информация, без связей |
-| `outcome` | вероятность 0..1 (считается) | `branch`: `success`/`fail`; `final: true` — конец ветки |
+| `goal` | — | core |
+| `electron` | chance of breaking the goal 0..1 (set by hand) | immediately weakened by the solutions aimed at it |
+| `proton` | share of the problem it removes, 0..1 (set by hand); in `check` — how much the argument confirms | in the plan it is multiplied by the status strength |
+| `neutron` | not used | neutral information, no links |
+| `outcome` | probability 0..1 (calculated) | `branch`: `success`/`fail`; `final: true` — end of the branch |
 
-Внутри контура проблемы стоят слева, решения справа; решение — на одной строке с проблемой, которую ослабляет.
-Заметки — в своём контуре сбоку.
+Inside a contour problems stand on the left, solutions on the right; a solution is on the same row as the problem it weakens.
+Notes are in their own contour at the side.
 
-Перетаскивание сохраняется в `offset`: у проблемы/решения — место относительно оси ядра, у заметки — относительно
-верха её бокового контура, у ядра и итога — сдвиг от места раскладки (двигается только сам элемент).
-`info_offset` у ядра — сдвиг бокового контура заметок.
-`stage_offset` у ядра — сдвиг всего контура (ядро, его элементы и заметки) от места раскладки; итоги и следующие
-ядра остаются на месте.
-Поток к итогу: проблемы — в «Итог −» (слева), решения — в «Итог +» (справа); решение, ни на что не направленное
-(в `plan`/`custom`), потока не шлёт.
+Dragging is saved in `offset`: for a problem/solution — the position relative to the core's axis, for a note — relative to
+the top of its side contour, for a core and an outcome — the shift from the layout position (only the element itself moves).
+`info_offset` of a core is the shift of the side notes contour.
+`stage_offset` of a core is the shift of the whole contour (the core, its elements and notes) from the layout position; outcomes and next
+cores stay in place.
+Flow to an outcome: problems — to “Outcome −” (on the left), solutions — to “Outcome +” (on the right); a solution aimed at nothing
+(in `plan`/`custom`) sends no flow.
 
-**Описание** (`body`, у любого элемента; пустое не пишется) — длинный текст в Markdown. На карте видно только
-`text` и значок-листок справа от элемента, в боковой панели описание показано оформленным, по клику правится. Оно попадает в поиск
-и в то, что видит Проводник.
-Таблицы — обычные Markdown-таблицы (`| a | b |`). Иерархия — блок ```` ```diagram ```` (диаграмма: корень
-сверху по центру, дочерние ниже, соединены линиями) или ```` ```tree ```` (тот же формат, рисуется списком с
-ветками): по пункту в строке, вложенность отступом, ведущие `-`/`*`/`+` можно ставить или нет.
-Всё это можно править мышью: кнопки «Диаграмма» / «Список» / «Таблица» в заголовке «Описание» и в большом окне
-описания или клик по готовому блоку открывают графический редактор (`src/treeEditor.ts`, `src/tableEditor.ts`);
-он записывает обратно тот же Markdown.
+**Description** (`body`, on any element; not written when empty) — a long text in Markdown. On the map only
+`text` is visible plus a leaf icon to the right of the element; in the side panel the description is shown formatted and is edited on click. It goes into search
+and into what the Guide sees.
+Tables are ordinary Markdown tables (`| a | b |`). A hierarchy is a ```` ```diagram ```` block (a diagram: the root
+at the top centre, children below, connected by lines) or ```` ```tree ```` (the same format, drawn as a list with
+branches): one item per line, nesting by indentation, leading `-`/`*`/`+` are optional.
+All of this can be edited with the mouse: the “Diagram” / “List” / “Table” buttons in the “Description” header and in the large description
+window, or a click on an existing block, open a graphical editor (`src/treeEditor.ts`, `src/tableEditor.ts`);
+it writes back the same Markdown.
 
-**Полный текст** (`full`, у любого элемента; пустое не пишется) — описание, каким оно было до кнопки
-«Сократить» Проводника: тогда `body` — сокращённое (до 5 строк; строки `ключ: значение` сохраняются),
-а `full` — исходное. При повторном сокращении `full` не меняется. «Вернуть полный текст» кладёт его обратно
-в `body` и очищает `full`. Ищется поиском.
+**Full text** (`full`, on any element; not written when empty) — the description as it was before the Guide's
+“Shorten” button: then `body` is the shortened one (up to 5 lines; `key: value` lines are kept),
+and `full` is the original. Shortening again does not change `full`. “Restore full text” puts it back
+into `body` and clears `full`. Found by search.
 
-**Разделы Проводника в описании.** «Вывод» у ядра пишет раздел `### Вывод Проводника, <дата>` в `body` ядра
-и обоих итогов, «Спросить Проводника» у проблемы, решения, итога и заметки (чат: запрос, поправки, «Записать в описание») — `### Ответ Проводника, <дата>` в `body` этого элемента. Раздел идёт до
-следующего заголовка или до конца, повторное нажатие заменяет его на месте, Проводнику он обратно не отправляется.
+**Guide sections in the description.** “Conclusion” at a core writes a section `### Вывод Проводника, <date>` (the Guide's conclusion) into the `body` of the core
+and both outcomes; “Ask the Guide” at a problem, solution, outcome and note (a chat: request, corrections, “Write to description”) writes `### Ответ Проводника, <date>` (the Guide's answer) into the `body` of that element. A section runs until the
+next heading or the end; pressing again replaces it in place; it is not sent back to the Guide.
 
-**Вложения** (`attachments`, только у проблемы, решения, заметки и итога; без вложений поле не пишется):
+**Attachments** (`attachments`, only on a problem, solution, note and outcome; not written without attachments):
 
 ```json
 "attachments": [
@@ -332,79 +332,79 @@ cd src-tauri && cargo test     # тесты симуляции и миграци
 ]
 ```
 
-`kind`: `image`, `document` (pdf, docx, txt, md…), `audio`, `video` (mp4, m4v, mov, webm), `link`, `other` — определяется по расширению.
-Файл копируется в `~/.telica/files/` (поле `file` — имя копии), поэтому вложение живёт, даже если оригинал
-переместили. Когда вложение убирают (кнопкой ✕, удалением ветки или карты), копия не стирается, а
-переносится в `~/.telica/files/deleted/` — оттуда её можно достать вручную. Выгрузка карты в JSON содержит только ссылки на файлы, не сами файлы.
-Картинки и документы открываются приложением по умолчанию, ссылки — в браузере (только http/https),
-видео — во встроенном плеере (окно поверх карты; файл читается кусками по `Range` через схему `telica://`,
-поэтому перемотка работает сразу; музыка на это время встаёт на паузу), прочие файлы — только показываются
-в папке. Видео в avi, mkv и других контейнерах, которые встроенный WebView не воспроизводит, остаются `other`.
-Имена вложений участвуют в поиске.
+`kind`: `image`, `document` (pdf, docx, txt, md…), `audio`, `video` (mp4, m4v, mov, webm), `link`, `other` — determined by the extension.
+The file is copied to `~/.telica/files/` (the `file` field is the copy's name), so the attachment survives even if the original
+was moved. When an attachment is removed (with the ✕ button, by deleting a branch or a map), the copy is not erased but
+moved to `~/.telica/files/deleted/` — it can be retrieved from there by hand. A map's JSON export contains only links to files, not the files themselves.
+Images and documents open in the default app, links in the browser (http/https only),
+videos in the built-in player (a window over the map; the file is read in chunks by `Range` via the `telica://` scheme,
+so seeking works right away; the music is paused meanwhile), other files are only shown
+in their folder. Videos in avi, mkv and other containers that the built-in WebView does not play remain `other`.
+Attachment names take part in search.
 
-**Аватар** (`avatar`, у ядра, проблемы, решения и заметки; без аватара поле не пишется) — имя копии
-картинки в `~/.telica/files/`, например `"avatar": "1765190000123-face.png"`. На карте показывается кружком
-слева от элемента, по центру по высоте — зеркально значкам описания и вложений справа (картинка обрезается до квадрата по центру). Выбирается и убирается в боковой
-панели; заменённый или убранный аватар, как и вложение, переносится в `~/.telica/files/deleted/`.
+**Avatar** (`avatar`, on a core, problem, solution and note; not written without an avatar) — the name of an image copy
+in `~/.telica/files/`, e.g. `"avatar": "1765190000123-face.png"`. On the map it is shown as a circle
+to the left of the element, vertically centred — mirroring the description and attachment icons on the right (the image is cropped to a centred square). It is chosen and removed in the side
+panel; a replaced or removed avatar, like an attachment, is moved to `~/.telica/files/deleted/`.
 
-**Обложка** (`cover`, у карты; без обложки поле не пишется) — имя копии картинки в `~/.telica/files/`,
-например `"cover": "1765190000123-sea.jpg"`. Показывается на плитке карты в списке карт вместо миниатюры
-(заполняет её целиком, лишнее обрезается). Выбирается и убирается правым кликом по плитке карты в списке карт; заменённая или убранная обложка переносится в `~/.telica/files/deleted/`, как и при удалении карты.
+**Cover** (`cover`, on a map; not written without a cover) — the name of an image copy in `~/.telica/files/`,
+e.g. `"cover": "1765190000123-sea.jpg"`. It is shown on the map tile in the maps list instead of the thumbnail
+(it fills it completely, the excess is cropped). It is chosen and removed with a right click on the map tile in the maps list; a replaced or removed cover is moved to `~/.telica/files/deleted/`, as when a map is deleted.
 
-**«О себе»** (`profile`, у мира, строка; в базе — строка `profile` таблицы `meta`, в выгрузку карты не попадает) —
-что пользователь написал о себе в настройках Проводника — общее для всех карт: страна, город, занятие, навыки и опыт, языки (деньги и сроки — про конкретную задачу, они в самой карте). Проводник получает это
-вместе с картой и учитывает, только если результат зависит от человека. **`no_profile`** (у карты, `true`; иначе поле
-не пишется) — с этой картой «О себе» не отправляется (флажок «Учитывать «О себе»» у ядра).
+**“About me”** (`profile`, on the world, a string; in the database — the `profile` row of the `meta` table, not included in a map export) —
+what the user wrote about themselves in the Guide settings — shared by all maps: country, city, occupation, skills and experience, languages (money and deadlines belong to a specific task, they are in the map itself). The Guide receives this
+together with the map and takes it into account only if the result depends on the person. **`no_profile`** (on a map, `true`; otherwise the field
+is not written) — “About me” is not sent with this map (the “Use “About me”” checkbox at the core).
 
-**Режимы контура** (поле `kind` у ядра):
+**Contour modes** (the `kind` field of a core):
 
-| kind | + | − | 0 | итоги | статус решения |
+| kind | + | − | 0 | outcomes | solution status |
 |---|---|---|---|---|---|
-| `plan` (по умолчанию) | решение | проблема | заметка | Итог + / Итог − | учитывается |
-| `check` | за | против | заметка | Правда / Фейк | не учитывается |
-| `custom` | свои названия в `names` | | | | учитывается |
+| `plan` (default) | solution | problem | note | Outcome + / Outcome − | taken into account |
+| `check` | for | against | note | True / Fake | not taken into account |
+| `custom` | your own names in `names` | | | | taken into account |
 
-`names` (только для `custom`): `{"plus", "minus", "neutral", "positive", "negative"}`.
-Название итога — его `text`. Следующее ядро наследует режим предыдущего.
+`names` (only for `custom`): `{"plus", "minus", "neutral", "positive", "negative"}`.
+An outcome's name is its `text`. The next core inherits the mode of the previous one.
 
-Поля элемента: `orbit` — ядро, в контуре которого он стоит; `parent` — из какого элемента вырос (для раскладки).
+Element fields: `orbit` — the core in whose contour it stands; `parent` — which element it grew from (for the layout).
 
-Срок ядра (только `plan` и `custom`): `deadline` — unix-секунды конца срока (полночь после выбранного дня, по местному
-времени); поля нет — бессрочно. `achieved: true` — пользователь отметил ядро достигнутым, шанс ядра = 1.
-Срок вышел, а `achieved` нет — ядро помечается просроченным (часы на карте и в панели), шанс ядра не меняется.
-В `check` оба поля не действуют.
-У решения (`proton`, тоже только `plan` и `custom`) `deadline` — свой срок. Срок вышел, а `status` не `done` —
-решение помечается просроченным (часы на карте и в плане), но его сила и шанс не меняются. План решений идёт так:
-просроченные, затем со сроком в ближайшие 7 дней (раньше срок — выше), затем остальные по приросту шанса.
+Core deadline (only `plan` and `custom`): `deadline` — unix seconds of the end of the deadline (midnight after the chosen day, local
+time); no field — no deadline. `achieved: true` — the user marked the core achieved, core chance = 1.
+If the deadline has passed and there is no `achieved`, the core is marked overdue (a clock on the map and in the panel); the core chance does not change.
+In `check` both fields have no effect.
+A solution (`proton`, also only `plan` and `custom`) has its own `deadline`. If the deadline has passed and `status` is not `done`,
+the solution is marked overdue (a clock on the map and in the plan), but its strength and chance do not change. The solutions plan goes like this:
+overdue first, then those with a deadline within the next 7 days (earlier deadline — higher), then the rest by chance gain.
 
-Шанс ядра — вероятность, что ни одна проблема не сработает: `Π (1 − остаток проблемы)` по проблемам контура;
-проблем нет — 1. Остаток проблемы: `min(1, energy + Σ 0.3 × остаток причины) × Π (1 − заряд решения × сила статуса)`
-по решениям, направленным на неё (`weakens`, в том числе через цепочку `leads_to`; каждое снимает свою долю от того,
-что оставили другие). Сила статуса: todo 0, doing 0.5, done 1; в `check` статус не учитывается. Причина-проблема
-передаёт остаток уже после ослаблений (решение на причину облегчает и следствие); проблемы, которые вызывают друг
-друга по кругу (напрямую или через другие), внутри круга передают друг другу только свой заданный шанс. Решение, ни на что не направленное, в `plan`/`custom` не действует.
-В `check` без доводов шанс 0.5: `(1 − 0.5 × Π (1 − заряд довода «за»)) × Π (1 − остаток довода «против»)`; довод «за»,
-направленный на довод «против», не подтверждает ядро сам, а ослабляет этот довод. Времени нет: всё пересчитывается сразу.
-Вложенное ядро (вектор `inner`) умножает силу своего элемента на долю: у решения — шанс вложенного ядра `p`,
-у проблемы — `1 − p` (насколько вероятно, что с проблемой не справятся); если вложенное ядро в режиме `check`,
-то у обоих `p` (насколько элемент подтверждён). Доля применяется к заданной силе до ослаблений и причин; поле
-`energy` при этом не меняется. Пустое вложенное ядро в `check` даёт `p` = 0.5; вложенное в проблему ядро
-`plan`/`custom` без проблем внутри её не меняет (иначе его шанс 1 стёр бы проблему).
+The core chance is the probability that no problem fires: `Π (1 − problem remainder)` over the problems of the contour;
+no problems — 1. Problem remainder: `min(1, energy + Σ 0.3 × cause remainder) × Π (1 − solution charge × status strength)`
+over the solutions aimed at it (`weakens`, including via a `leads_to` chain; each removes its share of what
+the others left). Status strength: todo 0, doing 0.5, done 1; in `check` the status is not taken into account. A cause problem
+passes on its remainder after weakening (a solution aimed at the cause also eases the effect); problems that cause each
+other in a loop (directly or via others) pass each other only their set chance inside the loop. A solution aimed at nothing has no effect in `plan`/`custom`.
+In `check` without arguments the chance is 0.5: `(1 − 0.5 × Π (1 − charge of a “for” argument)) × Π (1 − remainder of an “against” argument)`; a “for” argument
+aimed at an “against” argument does not confirm the core itself, but weakens that argument. There is no time: everything is recalculated immediately.
+A nested core (an `inner` vector) multiplies the strength of its element by a share: for a solution — the nested core's chance `p`,
+for a problem — `1 − p` (how likely it is that the problem will not be dealt with); if the nested core is in `check` mode,
+then `p` for both (how well the element is confirmed). The share is applied to the set strength before weakening and causes; the
+`energy` field does not change. An empty nested core in `check` gives `p` = 0.5; a `plan`/`custom` core nested in a problem
+with no problems inside does not change it (otherwise its chance of 1 would erase the problem).
 
-| link `type` | откуда → куда | эффект |
+| link `type` | from → to | effect |
 |---|---|---|
-| `orbit` | ядро → electron/proton | элемент в контуре ядра |
-| `weakens` | proton → electron | сразу снимает долю «заряд × сила статуса × power» от остатка проблемы |
-| `causes` | electron → electron, proton → electron | сразу +0.3 × остаток причины (у решения — его сила), не выше 1 |
-| `leads_to` | proton → proton | «сначала это»; если цепочка решений доходит до решения с `weakens`, каждое в ней ослабляет ту же проблему, как если бы было направлено на неё само (с силой того вектора `weakens`) |
-| `next` | outcome → goal | итог стал следующим ядром |
-| `inner` | electron/proton → goal | элемент разобран вложенным ядром; его шанс масштабирует силу элемента |
-| `feeds` | neutron/store → pult/console | данные для программ; в хранилище они же пишут; на шансы не влияет |
-| `ends` | outcome → pult/console | итог завершается пультом или консолью; на шансы не влияет |
+| `orbit` | core → electron/proton | the element is in the core's contour |
+| `weakens` | proton → electron | immediately removes the share “charge × status strength × power” from the problem remainder |
+| `causes` | electron → electron, proton → electron | immediately +0.3 × cause remainder (for a solution — its strength), at most 1 |
+| `leads_to` | proton → proton | “this first”; if a chain of solutions reaches a solution with `weakens`, each in it weakens the same problem as if it were aimed at it directly (with the strength of that `weakens` vector) |
+| `next` | outcome → goal | the outcome became the next core |
+| `inner` | electron/proton → goal | the element is broken down by a nested core; its chance scales the element's strength |
+| `feeds` | neutron/store → pult/console | data for programs; they also write to a store; does not affect chances |
+| `ends` | outcome → pult/console | the outcome ends with a control panel or console; does not affect chances |
 
-## Лицензия
+## License
 
-Telica распространяется по лицензии MIT (`LICENSE`). Лицензии сторонних компонентов собраны в
-`THIRD-PARTY-LICENSES.txt` и входят в сборку приложения; после изменения зависимостей файл обновляется
-командой `npm run licenses` (`npm run check` проверяет, что он актуален). Треки фоновой музыки в приложение
-не входят: они скачиваются с modarchive.org, условия — на странице каждого трека.
+Telica is distributed under the MIT license (`LICENSE`). Licenses of third-party components are collected in
+`THIRD-PARTY-LICENSES.txt` and are included in the app build; after dependencies change, the file is updated
+with `npm run licenses` (`npm run check` verifies that it is up to date). Background music tracks are not part of the app:
+they are downloaded from modarchive.org, the terms are on each track's page.

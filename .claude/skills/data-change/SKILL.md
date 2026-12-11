@@ -27,5 +27,5 @@ description: Change the Telica data model or storage (new field on a particle/li
    (для JSON-выгрузки; база читается приложением при старте).
 5. Поиск: если новое поле — текст, по которому нужно искать, добавь его в `store::reindex`.
    Нормализация русского — только через `search.rs` (`LIKE`/`lower()` в SQLite кириллицу не понимают).
-6. Обнови раздел «Формат JSON» в `README.md`.
+6. Обнови раздел «Формат JSON» в `README.md` и `README.ru.md`.
 7. `npm run check`.

@@ -5,7 +5,7 @@ description: Add a new visual theme to Telica (colours, particle shape, links, s
 
 # Новая тема Telica
 
-Полная инструкция для человека — `docs/THEMES.md`. Здесь — порядок для агента.
+Полная инструкция для человека — `docs/THEMES.ru.md`. Здесь — порядок для агента.
 
 1. Уточни одним вопросом только то, чего нельзя решить самому: настроение/палитру. Форму элементов
    (`orb`/`window`), каналы (`curve`/`circuit`), поле (`ellipse`/`frame`), фон выбери сам и назови в ответе.
