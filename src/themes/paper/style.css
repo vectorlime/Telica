@@ -1,0 +1,59 @@
+/* ---- paper: ink and pencil on a notebook page (light) ---- */
+
+body[data-theme="paper"] {
+  --bg: #f4efe3;
+  --panel: rgba(251, 248, 240, 0.94);
+  --line: rgba(43, 42, 38, 0.14);
+  --text: #2b2a26;
+  --muted: #7d776b;
+  --accent: #1f6fb2;
+  --danger: #c8361f;
+  --warn: #b86a12;
+  --radius: 8px;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --text-glow: none;
+  --eq-1: #9db8d6;
+  --eq-2: #1f6fb2;
+  --eq-3: #7b4fa8;
+  --eq-peak: rgba(43, 42, 38, 0.7);
+  background: var(--bg);
+}
+body[data-theme="paper"] #panel,
+body[data-theme="paper"] #music,
+body[data-theme="paper"] #legend,
+body[data-theme="paper"] #tools,
+body[data-theme="paper"] #zoom,
+body[data-theme="paper"] .popover,
+body[data-theme="paper"] #search .results,
+body[data-theme="paper"] .dialog,
+body[data-theme="paper"] #toast {
+  box-shadow: 0 6px 22px rgba(60, 50, 30, 0.12);
+}
+body[data-theme="paper"] #search mark {
+  background: rgba(176, 120, 0, 0.2);
+  color: inherit;
+}
+body[data-theme="paper"] #home-bar {
+  background: linear-gradient(to bottom, rgba(244, 239, 227, 0.96), rgba(244, 239, 227, 0));
+}
+
+/* modal entrance: a calm rise instead of the default glitch */
+body[data-theme="paper"] .modal > .dialog,
+body[data-theme="paper"] #peek:not([hidden]),
+body[data-theme="paper"] .modal > img {
+  animation: modal-soft 0.22s ease-out both;
+}
+body[data-theme="paper"] .modal > .dialog::after,
+body[data-theme="paper"] #peek:not([hidden])::after {
+  display: none;
+}
+
+/* side panel entrance: a calm slide instead of the default glitch */
+body[data-theme="paper"] #panel {
+  animation: panel-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* expanding a folded window: a calm opening instead of the default glitch */
+body[data-theme="paper"] .win-unfold {
+  animation: win-unfold-soft 0.26s ease-out !important;
+}

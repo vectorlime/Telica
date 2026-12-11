@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Telica — список карт</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="stage"></div>
+    <header id="home-bar" hidden>
+      <h1 data-t>Список карт</h1>
+      <button id="new-universe"><span data-icon="plus"></span> <span data-t>Создать</span></button>
+      <button id="import-maps" title="Добавить карту из копии JSON (её делает «Экспорт» в панели карты)"><span data-icon="importFile"></span> <span data-t>Импорт</span></button>
+      <label class="tile-size" title="Размер плиток (или щипок / ⌘ + колесо)"><span data-icon="grid"></span><input type="range" min="60" max="100" step="5" /></label>
+      <div class="speed" data-themes></div>
+    </header>
+    <aside id="panel" hidden></aside>
+    <div id="zoom" hidden>
+      <button class="icon" data-act="zoom-out" title="Отдалить">−</button>
+      <input type="range" min="0" max="1000" step="1" title="Масштаб" />
+      <button class="icon" data-act="zoom-in" title="Приблизить">+</button>
+      <span class="zoom-val"></span>
+    </div>
+    <nav id="nav" hidden>
+      <button data-act="home"><span data-icon="arrowLeft"></span> <span data-t>Список карт</span></button>
+      <button id="panel-open" class="icon" data-act="panel" title="Показать панель" hidden><span data-icon="menu"></span></button>
+    </nav>
+    <div id="search">
+      <div class="search-row">
+        <div id="tools" hidden>
+          <select data-theme-select title="Тема оформления"></select>
+          <button class="seg" data-act="crt" title="Полосы и виньетка старого монитора" data-t>ЭЛТ</button>
+          <button class="seg" data-act="anim" title="Движение на карте и фоне: выключенное, всё стоит и перерисовывается, только когда что-то меняется" data-t>Анимация</button>
+          <button class="icon" data-act="guide-settings" title="Проводник: через что работает, ключ Claude API"><span data-icon="sparkle"></span></button>
+          <button class="icon" data-term-toggle title="Терминал"><span data-icon="terminal"></span></button>
+          <button class="icon" data-act="relayout" title="Разложить карту: всё, что сдвинуто вручную, вернётся на свои места"><span data-icon="grid"></span></button>
+          <button class="icon" data-act="fit" title="Показать всё"><span data-icon="expand"></span></button>
+          <button class="icon" data-act="export" title="Экспорт этой карты в JSON (папка «Загрузки»)"><span data-icon="exportFile"></span></button>
+          <button class="icon danger" data-act="deluniverse" title="Удалить эту карту"><span data-icon="trash"></span></button>
+          <button class="icon" data-act="legend" title="Легенда и управление">?</button>
+        </div>
+        <input type="search" placeholder="Поиск по всем картам  ⌘F" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="results" hidden></div>
+    </div>
+    <aside id="legend" hidden></aside>
+    <div id="tip" hidden></div>
+    <div id="peek" class="popover" hidden></div>
+    <div id="ctx" class="popover" role="menu" hidden></div>
+    <div id="crt" aria-hidden="true"></div>
+    <div id="toast"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

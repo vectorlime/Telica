@@ -1,0 +1,147 @@
+//! Translations of the texts made in Rust (see `i18n.rs`): Russian → (English, Kazakh).
+
+pub(super) const TABLE: super::Table = &[
+    // pult.rs: control panels, consoles and their programs
+    ("остановлено", "stopped", "тоқтатылды"),
+    ("запуск уже закончился", "the run has already finished", "іске қосу аяқталып қойған"),
+    (
+        "программа не отвечает на остановку: она внутри одной долгой операции (например, сортировки огромной таблицы) и закончится сама после неё или при закрытии приложения",
+        "the program does not respond to stop: it is inside one long operation (such as sorting a huge table) and will end by itself after it or when the app closes",
+        "бағдарлама тоқтатуға жауап бермейді: ол бір ұзақ операцияның ішінде (мысалы, үлкен кестені сұрыптау) және содан кейін немесе қолданба жабылғанда өзі аяқталады",
+    ),
+    (
+        "хранилища записей нет: добавьте его у ядра и проведите вектор от пульта или консоли к нему",
+        "there is no records store: add one at the core and draw a vector to it from the control panel or console",
+        "жазбалар қоймасы жоқ: оны өзекке қосып, пульттан немесе консольдан оған вектор жүргізіңіз",
+    ),
+    (
+        "«{key}»: хранилищ записей несколько, непонятно, в какое записать — проведите вектор только к нужному",
+        "«{key}»: there are several records stores, it is unclear which one to write to — draw a vector only to the right one",
+        "«{key}»: жазбалар қоймасы бірнешеу, қайсысына жазу керегі түсініксіз — векторды тек керектісіне жүргізіңіз",
+    ),
+    ("хранилище не найдено", "store not found", "қойма табылмады"),
+    (
+        "хранилища байтов нет: добавьте хранилище у ядра, выберите тип «Байты» и проведите к нему вектор",
+        "there is no bytes store: add a store at the core, choose the type «Bytes» and draw a vector to it",
+        "байттар қоймасы жоқ: өзекке қойма қосып, «Байттар» түрін таңдаңыз және оған вектор жүргізіңіз",
+    ),
+    ("«{name}»: такого файла в хранилище нет", "«{name}»: no such file in the store", "«{name}»: қоймада мұндай файл жоқ"),
+    (
+        "«{name}»: хранилищ байтов несколько, непонятно, в какое записать — проведите вектор только к нужному",
+        "«{name}»: there are several bytes stores, it is unclear which one to write to — draw a vector only to the right one",
+        "«{name}»: байттар қоймасы бірнешеу, қайсысына жазу керегі түсініксіз — векторды тек керектісіне жүргізіңіз",
+    ),
+    ("«{name}»: такого файла нет ни в одном хранилище", "«{name}»: no such file in any store", "«{name}»: мұндай файл ешбір қоймада жоқ"),
+    (
+        "кнопка не привязана к карте — выберите карту в настройках кнопки",
+        "the button is not bound to a map — choose a map in the button settings",
+        "батырма картаға байланбаған — батырма баптауларында картаны таңдаңыз",
+    ),
+    ("карта кнопки не найдена (удалена?)", "the button's map was not found (deleted?)", "батырманың картасы табылмады (жойылды ма?)"),
+    ("Скрипт", "Script", "Скрипт"),
+    ("▶ {title} ({n} стр.)", "▶ {title} ({n} lines)", "▶ {title} ({n} жол)"),
+    ("✓ {title} — готово за {secs} с", "✓ {title} — done in {secs} s", "✓ {title} — {secs} с ішінде дайын"),
+    ("код выхода {c}", "exit code {c}", "шығу коды {c}"),
+    ("прервано сигналом", "interrupted by a signal", "сигналмен үзілді"),
+    (
+        "$TELICA_STORE: больше 1 МБ — в хранилище не записано",
+        "$TELICA_STORE: more than 1 MB — not written to the store",
+        "$TELICA_STORE: 1 МБ-тан артық — қоймаға жазылмады",
+    ),
+    (
+        "$TELICA_STORE: пропущено строк без «ключ=значение» — {skipped}",
+        "$TELICA_STORE: lines without «key=value» skipped — {skipped}",
+        "$TELICA_STORE: «кілт=мән» жоқ жолдар өткізілді — {skipped}",
+    ),
+    ("хранилище «{name}»: записей обновлено — {n}", "store «{name}»: records updated — {n}", "«{name}» қоймасы: жаңартылған жазбалар — {n}"),
+    (
+        "в хранилище пишется текст, число или true/false, а не {type}",
+        "a store takes text, a number or true/false, not {type}",
+        "қоймаға мәтін, сан немесе true/false жазылады, {type} емес",
+    ),
+    ("ошибка в тексте программы: {message}", "error in the program text: {message}", "бағдарлама мәтінінде қате: {message}"),
+    (
+        "программе не хватило памяти (предел 64 МБ)",
+        "the program ran out of memory (limit 64 MB)",
+        "бағдарламаға жад жетпеді (шегі 64 МБ)",
+    ),
+    ("на карте нет решения «{t}»", "there is no solution «{t}» on the map", "картада «{t}» шешімі жоқ"),
+    (
+        "done() без текста отмечает решения, к которым ведёт вектор от пульта, а их нет",
+        "done() without text marks the solutions a vector from the control panel leads to, and there are none",
+        "мәтінсіз done() пульттан вектор баратын шешімдерді белгілейді, ал олар жоқ",
+    ),
+    ("решение «{name}» — сделано", "solution «{name}» — done", "«{name}» шешімі — орындалды"),
+    ("на карте нет ядра", "the map has no core", "картада өзек жоқ"),
+    ("не смог добавить заметку", "could not add a note", "жазба қосылмады"),
+    (
+        "{name}: за раз читается до 16 МБ — укажите смещение и длину: store.read(имя, смещение, длина)",
+        "{name}: up to 16 MB is read at once — give an offset and a length: store.read(name, offset, length)",
+        "{name}: бір рет 16 МБ-қа дейін оқылады — ығысу мен ұзындықты көрсетіңіз: store.read(атау, ығысу, ұзындық)",
+    ),
+    ("{path}: файл больше 16 МБ", "{path}: the file is larger than 16 MB", "{path}: файл 16 МБ-тан үлкен"),
+    (
+        "«{rel}»: путь должен вести внутрь ~/.telica/pult (без «/» в начале и без «..»)",
+        "«{rel}»: the path must lead inside ~/.telica/pult (no «/» at the start and no «..»)",
+        "«{rel}»: жол ~/.telica/pult ішіне апаруы керек (басында «/» және «..» болмауы керек)",
+    ),
+    ("«{rel}» ведёт за пределы ~/.telica/pult", "«{rel}» leads outside ~/.telica/pult", "«{rel}» ~/.telica/pult сыртына апарады"),
+    (
+        " — нет такой программы (проверьте имя или путь)",
+        " — no such program (check the name or path)",
+        " — мұндай бағдарлама жоқ (атауын немесе жолын тексеріңіз)",
+    ),
+    (
+        " — файл не исполняемый: chmod +x или run(\"bash\", \"файл\")",
+        " — the file is not executable: chmod +x or run(\"bash\", \"file\")",
+        " — файл орындалмайды: chmod +x немесе run(\"bash\", \"файл\")",
+    ),
+    ("программа прервана сигналом", "the program was interrupted by a signal", "бағдарлама сигналмен үзілді"),
+    // pattern.rs
+    ("gsub: результат больше 64 МБ", "gsub: the result is larger than 64 MB", "gsub: нәтиже 64 МБ-тан үлкен"),
+    // attach.rs: attachments
+    ("неверное имя файла вложения", "invalid attachment file name", "тіркеме файлының атауы қате"),
+    ("файл больше {mb} МБ", "the file is larger than {mb} MB", "файл {mb} МБ-тан үлкен"),
+    ("папка вложений: {e}", "attachments folder: {e}", "тіркемелер қалтасы: {e}"),
+    ("запись вложения: {e}", "writing the attachment: {e}", "тіркемені жазу: {e}"),
+    ("вложение не читается: {e}", "the attachment cannot be read: {e}", "тіркеме оқылмайды: {e}"),
+    ("неверный номер загрузки", "invalid upload number", "жүктеу нөмірі қате"),
+    ("кусок файла пришёл не по порядку", "a file chunk arrived out of order", "файл бөлігі ретімен келмеді"),
+    ("копия вложения: {e}", "copying the attachment: {e}", "тіркеменің көшірмесі: {e}"),
+    ("папка deleted: {e}", "deleted folder: {e}", "deleted қалтасы: {e}"),
+    (
+        "не смог перенести файл вложения в deleted: {e}",
+        "could not move the attachment file to deleted: {e}",
+        "тіркеме файлы deleted қалтасына көшірілмеді: {e}",
+    ),
+    ("не смог удалить файл вложения: {e}", "could not delete the attachment file: {e}", "тіркеме файлы жойылмады: {e}"),
+    ("файла вложения нет: {path}", "the attachment file is missing: {path}", "тіркеме файлы жоқ: {path}"),
+    ("открываются только ссылки http/https", "only http/https links can be opened", "тек http/https сілтемелері ашылады"),
+    ("open завершился с ошибкой ({st})", "open failed ({st})", "open қатемен аяқталды ({st})"),
+    ("нужна ссылка вида https://…", "a link like https://… is needed", "https://… түріндегі сілтеме керек"),
+    ("битое имя файла", "broken file name", "файл атауы бүлінген"),
+    // blob.rs: stores of bytes
+    ("папка хранилища: {e}", "store folder: {e}", "қойма қалтасы: {e}"),
+    (
+        "«{name}»: имя файла хранилища — без «/», не с точки, до {max} символов",
+        "«{name}»: a store file name has no «/», does not start with a dot, up to {max} characters",
+        "«{name}»: қойма файлының атауы — «/» белгісіз, нүктеден басталмайды, {max} таңбаға дейін",
+    ),
+    (
+        "не смог перенести папку хранилища в deleted: {e}",
+        "could not move the store folder to deleted: {e}",
+        "қойма қалтасы deleted қалтасына көшірілмеді: {e}",
+    ),
+    ("копия хранилища: {e}", "copying the store: {e}", "қойманың көшірмесі: {e}"),
+    // secret.rs: the sealed API key
+    ("пароль: {e}", "password: {e}", "құпиясөз: {e}"),
+    ("ключ шифрования: {e}", "encryption key: {e}", "шифрлау кілті: {e}"),
+    ("нужен пароль", "a password is needed", "құпиясөз керек"),
+    ("не удалось зашифровать", "could not encrypt", "шифрлау мүмкін болмады"),
+    ("сохранённый ключ повреждён", "the saved key is damaged", "сақталған кілт бүлінген"),
+    ("неверный пароль", "wrong password", "құпиясөз қате"),
+    // music.rs
+    ("modarchive.org ответил HTTP {status}", "modarchive.org answered HTTP {status}", "modarchive.org HTTP {status} деп жауап берді"),
+    ("загрузка: {e}", "download: {e}", "жүктеу: {e}"),
+    ("пустой файл", "empty file", "бос файл"),
+];

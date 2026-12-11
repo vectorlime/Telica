@@ -1,0 +1,53 @@
+/* ---- amber: an old amber phosphor monitor ---- */
+
+body[data-theme="amber"] {
+  --bg: #0a0600;
+  --panel: rgba(20, 12, 2, 0.9);
+  --line: rgba(255, 176, 0, 0.2);
+  --text: #ffcc80;
+  --muted: #a07a3c;
+  --accent: #ffb000;
+  --danger: #ff5a2a;
+  --warn: #ffd27a;
+  --radius: 2px;
+  --font: "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
+  --text-glow: 0 0 5px rgba(255, 176, 0, 0.3);
+  --eq-1: #6a4000;
+  --eq-2: #ffb000;
+  --eq-3: #ffe0a0;
+  --eq-peak: rgba(158, 230, 200, 0.85);
+  background: var(--bg);
+}
+body[data-theme="amber"] #panel,
+body[data-theme="amber"] #music,
+body[data-theme="amber"] #legend,
+body[data-theme="amber"] #tools,
+body[data-theme="amber"] #zoom,
+body[data-theme="amber"] .popover,
+body[data-theme="amber"] #search .results,
+body[data-theme="amber"] .dialog,
+body[data-theme="amber"] #toast {
+  border-color: rgba(255, 176, 0, 0.32);
+  box-shadow: 0 0 22px rgba(255, 176, 0, 0.07), inset 0 0 26px rgba(255, 176, 0, 0.035);
+  border-radius: 3px;
+}
+body[data-theme="amber"] #panel .title::before,
+body[data-theme="amber"] #home-bar h1::before {
+  content: "> ";
+  color: var(--accent);
+}
+body[data-theme="amber"] input,
+body[data-theme="amber"] textarea {
+  background: rgba(0, 0, 0, 0.6);
+  caret-color: var(--accent);
+}
+body[data-theme="amber"] #search mark {
+  background: rgba(255, 176, 0, 0.25);
+  color: #ffe6b8;
+}
+body[data-theme="amber"] #home-bar {
+  background: linear-gradient(to bottom, rgba(10, 6, 0, 0.95), rgba(10, 6, 0, 0));
+}
+body.crt[data-theme="amber"] #crt {
+  box-shadow: inset 0 0 120px rgba(255, 176, 0, 0.06);
+}

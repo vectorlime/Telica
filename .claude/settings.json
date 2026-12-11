@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(bash scripts/check.sh)",
+      "Bash(npx tsc)",
+      "Bash(npx tsc *)",
+      "Bash(npx vite build)",
+      "Bash(npx vite build *)",
+      "Bash(cargo test *)",
+      "Bash(cargo test)",
+      "Bash(cargo build)",
+      "Bash(cargo build *)",
+      "Bash(cargo check)",
+      "Bash(cargo check *)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(git log)",
+      "Bash(pgrep *)"
+    ],
+    "ask": [
+      "Bash(npm run tauri *)",
+      "Bash(npx tauri *)",
+      "Bash(kill *)",
+      "Bash(rm *)"
+    ],
+    "deny": [
+      "Bash(pkill *)",
+      "Bash(killall *)"
+    ]
+  }
+}

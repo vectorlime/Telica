@@ -1,0 +1,57 @@
+/* ---- terminal: green phosphor on black ---- */
+
+body[data-theme="terminal"] {
+  --bg: #020604;
+  --panel: rgba(2, 14, 7, 0.88);
+  --line: rgba(51, 255, 119, 0.2);
+  --text: #b6ffc8;
+  --muted: #4f8f63;
+  --accent: #33ff77;
+  --danger: #ff4b3e;
+  --warn: #ffb000;
+  --radius: 2px;
+  --font: "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
+  --text-glow: 0 0 6px rgba(51, 255, 119, 0.35);
+  --eq-1: #0f5a2a;
+  --eq-2: #33ff77;
+  --eq-3: #d8ffe3;
+  --eq-peak: rgba(255, 176, 0, 0.85);
+  background: var(--bg);
+}
+body[data-theme="terminal"] #panel,
+body[data-theme="terminal"] #music,
+body[data-theme="terminal"] #legend,
+body[data-theme="terminal"] #tools,
+body[data-theme="terminal"] #zoom,
+body[data-theme="terminal"] .popover,
+body[data-theme="terminal"] #search .results,
+body[data-theme="terminal"] .dialog,
+body[data-theme="terminal"] #toast {
+  border-color: rgba(51, 255, 119, 0.35);
+  box-shadow: 0 0 24px rgba(51, 255, 119, 0.08), inset 0 0 30px rgba(51, 255, 119, 0.04);
+  border-radius: 3px;
+}
+body[data-theme="terminal"] #panel .title::before,
+body[data-theme="terminal"] #home-bar h1::before {
+  content: "> ";
+  color: var(--accent);
+}
+body[data-theme="terminal"] button {
+  background: rgba(51, 255, 119, 0.05);
+  text-transform: lowercase;
+}
+body[data-theme="terminal"] input,
+body[data-theme="terminal"] textarea {
+  background: rgba(0, 0, 0, 0.6);
+  caret-color: var(--accent);
+}
+body[data-theme="terminal"] #search mark {
+  background: rgba(255, 176, 0, 0.25);
+  color: #ffd27a;
+}
+body[data-theme="terminal"] #home-bar {
+  background: linear-gradient(to bottom, rgba(2, 6, 4, 0.95), rgba(2, 6, 4, 0));
+}
+body.crt[data-theme="terminal"] #crt {
+  box-shadow: inset 0 0 120px rgba(51, 255, 119, 0.06);
+}

@@ -1,0 +1,59 @@
+/* ---- ink: ink wash on rice paper (light) ---- */
+
+body[data-theme="ink"] {
+  --bg: #eeece6;
+  --panel: rgba(247, 246, 242, 0.95);
+  --line: rgba(29, 29, 29, 0.14);
+  --text: #1d1d1d;
+  --muted: #7a7670;
+  --accent: #3c6e8f;
+  --danger: #b3261e;
+  --warn: #9a6a2a;
+  --radius: 2px;
+  --font: "PT Serif", Georgia, "Times New Roman", serif;
+  --text-glow: none;
+  --eq-1: #b5b1a8;
+  --eq-2: #5a5560;
+  --eq-3: #1d1d1d;
+  --eq-peak: rgba(179, 38, 30, 0.8);
+  background: var(--bg);
+}
+body[data-theme="ink"] #panel,
+body[data-theme="ink"] #music,
+body[data-theme="ink"] #legend,
+body[data-theme="ink"] #tools,
+body[data-theme="ink"] #zoom,
+body[data-theme="ink"] .popover,
+body[data-theme="ink"] #search .results,
+body[data-theme="ink"] .dialog,
+body[data-theme="ink"] #toast {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+body[data-theme="ink"] #search mark {
+  background: rgba(179, 38, 30, 0.15);
+  color: inherit;
+}
+body[data-theme="ink"] #home-bar {
+  background: linear-gradient(to bottom, rgba(238, 236, 230, 0.96), rgba(238, 236, 230, 0));
+}
+
+/* modal entrance: a calm rise instead of the default glitch */
+body[data-theme="ink"] .modal > .dialog,
+body[data-theme="ink"] #peek:not([hidden]),
+body[data-theme="ink"] .modal > img {
+  animation: modal-soft 0.22s ease-out both;
+}
+body[data-theme="ink"] .modal > .dialog::after,
+body[data-theme="ink"] #peek:not([hidden])::after {
+  display: none;
+}
+
+/* side panel entrance: a calm slide instead of the default glitch */
+body[data-theme="ink"] #panel {
+  animation: panel-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* expanding a folded window: a calm opening instead of the default glitch */
+body[data-theme="ink"] .win-unfold {
+  animation: win-unfold-soft 0.26s ease-out !important;
+}

@@ -1,0 +1,59 @@
+/* light themes (paper, ink): the shared white overlays would vanish, use dark ones instead */
+/* :root computes `color` from its own (light) --text, so the body has to take the theme's text colour itself */
+body[data-theme="paper"],
+body[data-theme="ink"] {
+  color: var(--text);
+}
+body[data-theme="paper"] #toast,
+body[data-theme="ink"] #toast,
+body[data-theme="paper"] .dialog,
+body[data-theme="ink"] .dialog,
+body[data-theme="paper"] #search input,
+body[data-theme="ink"] #search input,
+body[data-theme="paper"] #search .results,
+body[data-theme="ink"] #search .results {
+  background: var(--panel);
+}
+body[data-theme="paper"] .warn,
+body[data-theme="ink"] .warn {
+  color: var(--warn);
+}
+body[data-theme="paper"] button.danger.solid,
+body[data-theme="ink"] button.danger.solid {
+  color: var(--danger);
+}
+body[data-theme="paper"] button,
+body[data-theme="ink"] button,
+body[data-theme="paper"] .bar,
+body[data-theme="ink"] .bar {
+  background: rgba(0, 0, 0, 0.045);
+}
+body[data-theme="paper"] button:hover:not(:disabled),
+body[data-theme="ink"] button:hover:not(:disabled),
+body[data-theme="paper"] #ctx > button:hover:not(:disabled),
+body[data-theme="ink"] #ctx > button:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.09);
+  border-color: rgba(0, 0, 0, 0.2);
+}
+body[data-theme="paper"] textarea,
+body[data-theme="ink"] textarea,
+body[data-theme="paper"] input,
+body[data-theme="ink"] input,
+body[data-theme="paper"] select,
+body[data-theme="ink"] select {
+  background: rgba(255, 255, 255, 0.7);
+}
+body[data-theme="paper"] #panel section,
+body[data-theme="ink"] #panel section,
+body[data-theme="paper"] .plan li,
+body[data-theme="ink"] .plan li {
+  background: rgba(0, 0, 0, 0.03);
+}
+body[data-theme="paper"] .plan li:hover,
+body[data-theme="ink"] .plan li:hover,
+body[data-theme="paper"] #music li:hover,
+body[data-theme="ink"] #music li:hover,
+body[data-theme="paper"] #search .hit:hover,
+body[data-theme="ink"] #search .hit:hover {
+  background: rgba(0, 0, 0, 0.06);
+}

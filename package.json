@@ -1,0 +1,27 @@
+{
+  "name": "telica",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "tauri": "tauri",
+    "check": "bash scripts/check.sh",
+    "demo": "bash scripts/demo.sh",
+    "licenses": "node scripts/licenses.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "chiptune3": "^0.8.10",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.1",
+    "pixi.js": "^8.23.0"
+  }
+}

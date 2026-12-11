@@ -1,0 +1,60 @@
+/* ---- forest: night woods, moss and fireflies ---- */
+
+body[data-theme="forest"] {
+  --bg: #0a130d;
+  --panel: rgba(14, 26, 18, 0.84);
+  --line: rgba(163, 176, 150, 0.16);
+  --text: #e4eedf;
+  --muted: #8a9c86;
+  --accent: #5fd0c8;
+  --danger: #e8664a;
+  --warn: #e8a04a;
+  --radius: 12px;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --text-glow: none;
+  --eq-1: #2f6b45;
+  --eq-2: #8fe08a;
+  --eq-3: #f2c14e;
+  --eq-peak: rgba(234, 245, 160, 0.85);
+  background: var(--bg);
+}
+body[data-theme="forest"] #panel,
+body[data-theme="forest"] #music,
+body[data-theme="forest"] #legend,
+body[data-theme="forest"] #tools,
+body[data-theme="forest"] #zoom,
+body[data-theme="forest"] .popover,
+body[data-theme="forest"] #search .results,
+body[data-theme="forest"] .dialog,
+body[data-theme="forest"] #toast {
+  border-color: rgba(143, 224, 138, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(143, 224, 138, 0.05);
+}
+body[data-theme="forest"] #search mark {
+  background: rgba(242, 193, 78, 0.25);
+  color: #ffe3a1;
+}
+body[data-theme="forest"] #home-bar {
+  background: linear-gradient(to bottom, rgba(10, 19, 13, 0.95), rgba(10, 19, 13, 0));
+}
+
+/* modal entrance: a calm rise instead of the default glitch */
+body[data-theme="forest"] .modal > .dialog,
+body[data-theme="forest"] #peek:not([hidden]),
+body[data-theme="forest"] .modal > img {
+  animation: modal-soft 0.22s ease-out both;
+}
+body[data-theme="forest"] .modal > .dialog::after,
+body[data-theme="forest"] #peek:not([hidden])::after {
+  display: none;
+}
+
+/* side panel entrance: a calm slide instead of the default glitch */
+body[data-theme="forest"] #panel {
+  animation: panel-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* expanding a folded window: a calm opening instead of the default glitch */
+body[data-theme="forest"] .win-unfold {
+  animation: win-unfold-soft 0.26s ease-out !important;
+}

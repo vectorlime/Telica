@@ -1,0 +1,51 @@
+/* ---- synthwave: neon over a violet night ---- */
+
+body[data-theme="synthwave"] {
+  --bg: #0d0221;
+  --panel: rgba(23, 8, 48, 0.78);
+  --line: rgba(255, 42, 109, 0.28);
+  --text: #f6e7ff;
+  --muted: #a68bc9;
+  --accent: #05d9e8;
+  --danger: #ff2a6d;
+  --warn: #ff9e3d;
+  --radius: 6px;
+  --font: "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
+  --text-glow: 0 0 8px rgba(255, 42, 109, 0.35);
+  --eq-1: #ff2a6d;
+  --eq-2: #d16bff;
+  --eq-3: #05d9e8;
+  --eq-peak: rgba(255, 211, 25, 0.9);
+  background: var(--bg);
+}
+body[data-theme="synthwave"] #panel,
+body[data-theme="synthwave"] #music,
+body[data-theme="synthwave"] #legend,
+body[data-theme="synthwave"] #tools,
+body[data-theme="synthwave"] #zoom,
+body[data-theme="synthwave"] .popover,
+body[data-theme="synthwave"] #search .results,
+body[data-theme="synthwave"] .dialog,
+body[data-theme="synthwave"] #toast {
+  border-color: rgba(255, 42, 109, 0.5);
+  box-shadow: 0 0 28px rgba(255, 42, 109, 0.18), 0 0 2px rgba(5, 217, 232, 0.6) inset;
+}
+body[data-theme="synthwave"] #home-bar h1,
+body[data-theme="synthwave"] #panel .title {
+  color: #ffd319;
+  text-shadow: 0 0 10px rgba(255, 211, 25, 0.6), 0 0 22px rgba(255, 42, 109, 0.5);
+  letter-spacing: 1px;
+}
+body[data-theme="synthwave"] .seg.on {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+body[data-theme="synthwave"] #search mark {
+  background: rgba(255, 42, 109, 0.3);
+  color: #ffd1e1;
+}
+body[data-theme="synthwave"] #home-bar {
+  background: linear-gradient(to bottom, rgba(13, 2, 33, 0.95), rgba(13, 2, 33, 0));
+}
+body.crt[data-theme="synthwave"] #crt {
+  box-shadow: inset 0 0 140px rgba(255, 42, 109, 0.08);
+}

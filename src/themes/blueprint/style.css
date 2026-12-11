@@ -1,0 +1,112 @@
+/* ---- blueprint: white lines on drafting blue ---- */
+
+body[data-theme="blueprint"] {
+  --bg: #0b2a4a;
+  --panel: rgba(15, 52, 89, 0.88);
+  --line: rgba(234, 244, 255, 0.18);
+  --text: #eaf4ff;
+  --muted: #8fb0d0;
+  --accent: #9fe8ff;
+  --danger: #ff7a6b;
+  --warn: #f0b97a;
+  --radius: 0px;
+  --font: "SF Mono", Menlo, "JetBrains Mono", Consolas, monospace;
+  --text-glow: none;
+  --eq-1: #2f5578;
+  --eq-2: #9fe8ff;
+  --eq-3: #eaf4ff;
+  --eq-peak: rgba(255, 224, 138, 0.85);
+  background: var(--bg);
+}
+body[data-theme="blueprint"] #panel,
+body[data-theme="blueprint"] #music,
+body[data-theme="blueprint"] #legend,
+body[data-theme="blueprint"] #tools,
+body[data-theme="blueprint"] #zoom,
+body[data-theme="blueprint"] .popover,
+body[data-theme="blueprint"] #search .results,
+body[data-theme="blueprint"] .dialog,
+body[data-theme="blueprint"] #toast {
+  border-color: rgba(234, 244, 255, 0.35);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.2);
+}
+body[data-theme="blueprint"] #search mark {
+  background: rgba(255, 224, 138, 0.25);
+  color: #fff3c9;
+}
+body[data-theme="blueprint"] #home-bar {
+  background: linear-gradient(to bottom, rgba(11, 42, 74, 0.95), rgba(11, 42, 74, 0));
+}
+
+/* modal entrance: the frame is drafted line by line, then the sheet fills in */
+body[data-theme="blueprint"] .modal > .dialog,
+body[data-theme="blueprint"] #peek:not([hidden]) {
+  animation: bp-sheet 0.5s ease-out both;
+}
+body[data-theme="blueprint"] .modal > .dialog > *,
+body[data-theme="blueprint"] #peek:not([hidden]) > * {
+  animation: fade 0.2s ease-out 0.3s both;
+}
+body[data-theme="blueprint"] .modal > .dialog::after,
+body[data-theme="blueprint"] #peek:not([hidden])::after {
+  display: none;
+}
+body[data-theme="blueprint"] .modal > .dialog::before,
+body[data-theme="blueprint"] #peek:not([hidden])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--text), var(--text)) top left / 100% 1px no-repeat,
+    linear-gradient(var(--text), var(--text)) top right / 1px 100% no-repeat,
+    linear-gradient(var(--text), var(--text)) bottom right / 100% 1px no-repeat,
+    linear-gradient(var(--text), var(--text)) bottom left / 1px 100% no-repeat;
+  opacity: 0;
+  animation: bp-frame 0.5s linear;
+}
+body[data-theme="blueprint"] .modal > img {
+  animation: modal-soft 0.22s ease-out both;
+}
+@keyframes bp-sheet {
+  0%,
+  55% {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+@keyframes bp-frame {
+  0% {
+    opacity: 1;
+    background-size: 0 1px, 1px 0, 0 1px, 1px 0;
+  }
+  15% {
+    background-size: 100% 1px, 1px 0, 0 1px, 1px 0;
+  }
+  30% {
+    background-size: 100% 1px, 1px 100%, 0 1px, 1px 0;
+  }
+  45% {
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 0;
+  }
+  60% {
+    opacity: 1;
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  }
+  100% {
+    opacity: 0;
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  }
+}
+
+/* side panel entrance: a calm slide instead of the default glitch */
+body[data-theme="blueprint"] #panel {
+  animation: panel-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* expanding a folded window: a calm opening instead of the default glitch */
+body[data-theme="blueprint"] .win-unfold {
+  animation: win-unfold-soft 0.26s ease-out !important;
+}
