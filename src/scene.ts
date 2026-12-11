@@ -332,6 +332,18 @@ export class UniverseView {
   private disp = new Map<number, P>();
   /** Open impulses with no link to any block: they blink to ask for one. */
   private lonely = new Set<number>();
+  /** While an element is selected: it and the elements at the other end of its vectors; the rest fade. */
+  private lit?: Set<number>;
+
+  /** Whether a particle fades while another element is selected (nuclei never do). */
+  private faded(n: QNode): boolean {
+    return this.lit !== undefined && !this.lit.has(n.id) && n.particle !== "goal";
+  }
+
+  /** The colour of a particle, sunk towards the background when it fades. */
+  private tone(n: QNode): number {
+    return this.faded(n) ? lerpColor(color(n), theme.bg, 0.7) : color(n);
+  }
   /** Particle held by the mouse: drawn under the pointer instead of its computed place. */
   drag?: { id: number; x: number; y: number };
   /** Nucleus whose sphere the dragged element will move into when dropped (its sphere is highlighted). */
@@ -565,6 +577,17 @@ export class UniverseView {
     this.lonely = new Set((info?.idle ?? []).filter((id) => byId.get(id)?.status !== "done"));
     const kinds = new Map<number, SphereKind>(u.nodes.filter((n) => n.particle === "goal").map((g) => [g.id, g.kind ?? "plan"]));
     const w = (px: number) => px / Math.max(zoom, 0.25); // constant-ish screen widths
+    // a selected element (not a nucleus) shows where its vectors go: they glow, the rest of the map fades
+    const focus = hl.selected !== undefined && byId.get(hl.selected)?.particle !== "goal" ? hl.selected : undefined;
+    this.lit = undefined;
+    if (focus !== undefined) {
+      this.lit = new Set([focus]);
+      for (const l of u.links) {
+        if (l.type === "orbit" || l.type === "next" || l.type === "inner" || l.type === "ends") continue;
+        if (l.from === focus) this.lit.add(l.to);
+        if (l.to === focus) this.lit.add(l.from);
+      }
+    }
 
     // ---- spheres and the streams into poles ----
     this.growButtons = [];
@@ -588,14 +611,16 @@ export class UniverseView {
       const path = route(s, e, 0.1);
       // links that hold the structure of the map: dashed, not selectable
       const structural = l.type === "next" || l.type === "inner" || l.type === "ends";
-      this.flow(path, col, intensity, reverse, l.from * 7919 + l.to * 104729, t, w, structural, true, 1, lineMin);
+      const touches = focus !== undefined && (l.from === focus || l.to === focus);
+      const faded = focus !== undefined && !touches && !structural;
+      this.flow(path, col, faded ? 0 : intensity, reverse, l.from * 7919 + l.to * 104729, t, w, structural, true, faded ? 0.35 : 1, lineMin);
       const born = this.sparks.get(`${l.from}:${l.to}`);
       if (born !== undefined) this.drawSpark(path, a.particle === "proton", t - born, w);
       if (!structural && this.detail) {
         const pts = Array.from({ length: 33 }, (_, i) => path(i / 32));
         this.linkPaths.push({ from: l.from, to: l.to, pts, color: col });
         const same = (r?: LinkRef) => r && r.from === l.from && r.to === l.to;
-        if (same(hl.selectedLink) || same(hl.hoveredLink)) {
+        if (same(hl.selectedLink) || same(hl.hoveredLink) || (touches && !structural)) {
           const sel = same(hl.selectedLink);
           this.glowG.moveTo(pts[0].x, pts[0].y);
           for (const p of pts) this.glowG.lineTo(p.x, p.y);
@@ -616,6 +641,15 @@ export class UniverseView {
       else this.drawWindow(n, t, w, hl);
       if (this.detail && n.avatar) this.drawAvatar(u.id, n, n.avatar, w);
       if (n.ref) this.drawRefFrame(n, w);
+    }
+    // the elements at the other end of the selected element's vectors
+    for (const id of this.lit ?? []) {
+      if (id === focus) continue;
+      const n = byId.get(id);
+      const p = this.disp.get(id);
+      if (!n || !p || n.particle === "goal") continue;
+      this.outline(n, p, w(7));
+      this.nodeG.stroke({ width: w(2), color: theme.mark, alpha: 0.8 });
     }
     this.flashBlocks(byId, t);
     this.drawDebris(dt, w);
@@ -856,7 +890,7 @@ export class UniverseView {
       const col = m.particle === "proton" ? color(m) : BASE.electron;
       // traces leave the sphere at slightly different heights so they do not merge
       const path = route(start, end, side * -0.12, true, 0.55 + 0.08 * (i++ % 4));
-      this.feed(path, col, k, w);
+      this.feed(path, col, k, w, this.lit && !this.lit.has(m.id) ? 0.2 : 1);
     }
   }
 
@@ -909,11 +943,11 @@ export class UniverseView {
   }
 
   /** A stream into a pole: a still dotted trace, so it does not read as a link between particles. */
-  private feed(path: Path, col: number, intensity: number, w: (px: number) => number) {
+  private feed(path: Path, col: number, intensity: number, w: (px: number) => number, fade = 1) {
     const gap = w(7);
     // even a zero force (a planned solution) leaves a clearly visible trace
     const r = w(1.6 + intensity * 1.0);
-    const alpha = Math.min(0.9, 0.5 + 0.4 * intensity);
+    const alpha = Math.min(0.9, 0.5 + 0.4 * intensity) * fade;
     let prev = path(0);
     let run = gap; // a dot right at the start
     for (let i = 1; i <= 80; i++) {
@@ -1091,7 +1125,7 @@ export class UniverseView {
       const bx = (dx / len) * w(10);
       const by = (dy / len) * w(10);
       this.linkG.poly([e.x, e.y, e.x + bx - by * 0.5, e.y + by + bx * 0.5, e.x + bx + by * 0.5, e.y + by - bx * 0.5]);
-      this.linkG.fill({ color: col, alpha: 0.75 });
+      this.linkG.fill({ color: col, alpha: 0.75 * lineAlpha });
     }
 
     if (intensity < 0.03) return;
@@ -1271,11 +1305,11 @@ export class UniverseView {
     const p = this.disp.get(n.id);
     if (!p) return;
     const r = radius(n);
-    const c = color(n);
+    const c = this.tone(n);
     const [glow, pulse] = this.pulse(n, t);
 
     // halo (blurred, additive)
-    this.glowG.circle(p.x, p.y, r * 1.25 * pulse).fill({ color: c, alpha: glow * 0.8 });
+    this.glowG.circle(p.x, p.y, r * 1.25 * pulse).fill({ color: c, alpha: glow * 0.8 * (this.faded(n) ? 0.25 : 1) });
 
     const sel = hl.selected === n.id;
     const width = w(sel ? 3.5 : hl.hovered === n.id ? 2.6 : 1.8);
@@ -1358,7 +1392,7 @@ export class UniverseView {
     const p = this.disp.get(n.id);
     if (!p) return;
     const { w: hw, h: hh } = half(n);
-    const c = color(n);
+    const c = this.tone(n);
     const [glow, pulse] = this.pulse(n, t);
     const x0 = p.x - hw;
     const y0 = p.y - hh;
@@ -1367,7 +1401,7 @@ export class UniverseView {
     // glow behind the window (blurred, additive)
     const gx = hw * (1.06 + (pulse - 1));
     const gy = hh * (1.12 + (pulse - 1));
-    this.glowG.roundRect(p.x - gx, p.y - gy, gx * 2, gy * 2, 8).fill({ color: c, alpha: glow * 0.55 });
+    this.glowG.roundRect(p.x - gx, p.y - gy, gx * 2, gy * 2, 8).fill({ color: c, alpha: glow * 0.55 * (this.faded(n) ? 0.25 : 1) });
 
     // body and title bar
     this.nodeG.roundRect(x0, y0, hw * 2, hh * 2, cr).fill({ color: theme.body, alpha: 0.94 });
@@ -1700,6 +1734,7 @@ export class UniverseView {
 
       // a panel, console or store shows its name in the title bar and its own content inside
       l.text.visible = this.detail && !dev;
+      l.text.alpha = this.faded(n) ? 0.45 : 1;
       if (this.detail && !dev) {
         const raw = n.text || (n.particle === "goal" ? tr("(ядро)") : tr("(пусто)"));
         l.text.style.fontSize = n.particle === "goal" ? 15 : win ? 12 : 13;
